@@ -172,19 +172,35 @@ function bookView(P0,tgt,intro){
   let spread,halfW,pageH,pfs,busy=false,sel=null,playK=null,fl=null,alive=true,mb=null,fsC=new Map();
   const firstS=i=>locate(PS[i])[0];
   const lastG=i=>(i+1<P?PS[i+1]:6236+1)-1;
-  const inner=i=>{let h='';for(let g=PS[i],e=lastG(i);g<=e;g++){const[s,a]=locate(g),S0=Q[s-1];
-    if(a===1){h+=`<div class="sh"><div class="cart">سورة ${S0.n}</div><small>${type(S0)} · ${N(S0.v.length)} آية</small></div>`+(s!==1&&s!==9?`<div class="bsm2">${BSM}</div>`:'')}
-    h+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${window.DT?DT(s,a):DM(S0.v[a-1])}<span class="end">${N(a)}</span></span> `}
+  let gfs=16,rowH=40,W100=0,cvx=null;
+  const mw=t=>{if(!cvx){cvx=document.createElement('canvas').getContext('2d')}cvx.font='100px '+getComputedStyle(mb).fontFamily;return cvx.measureText(t).width};
+  const pageRows=i=>{const R=Array.from({length:16},()=>[]),bn={};let k=0;const ML=window.ML&&window.ML[i]||[];
+    for(let g=PS[i],e=lastG(i);g<=e;g++,k++){const[s,a]=locate(g),t=Q[s-1].v[a-1],ml=ML[k]||'1';const re=/\S+/g;let m,j=0,L=1,first=true;
+      while((m=re.exec(t))){L=parseInt(ml[Math.min(j,ml.length-1)],16)||1;R[L].push({s,a,b0:m.index,e0:m.index+m[0].length,last:false});if(first&&a===1){const r=(s!==1&&s!==9)?2:1;bn[L]={s,r};first=false}j++}
+      if(R[L].length)R[L][R[L].length-1].last=true}
+    return{R,bn}};
+  const lineW=ws=>{let w=0,n=0;for(const x of ws){const t=Q[x.s-1].v[x.a-1];w+=mw(t.slice(x.b0,x.e0));n++;if(x.last)w+=125}return w+Math.max(0,n-1)*28};
+  const calcLayout=()=>{const aw=mb.clientWidth,ah=mb.clientHeight;
+    if(!W100){let mx=0;for(let i=0;i<P;i++){const{R}=pageRows(i);for(let L=1;L<=15;L++)if(R[L].length)mx=Math.max(mx,lineW(R[L]))}W100=mx||2200}
+    const fw=100*aw*.955/W100;gfs=Math.max(9,Math.floor(Math.min(fw,ah/15/1.55)*2)/2);rowH=Math.min(ah/15,gfs*2.5)};
+  const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth;let h='';const skip={};
+    for(let L=1;L<=15;L++){const ws=R[L];let x='';const b=bn[L+1]||null;
+      const bnr=(s,r)=>{const S0=Q[s-1];return `<div class="sh"><div class="cart">سورة ${S0.n}</div></div>`};
+      if(skip[L])continue;
+      // banner rows for the surah that starts on a later line
+      const nb=bn[L+1],nb2=bn[L+2];
+      if(nb&&nb.r===1){h+=`<div class="ln bn" style="height:${rowH}px">${bnr(nb.s)}</div>`;continue}
+      if(nb2&&nb2.r===2){h+=`<div class="ln bn" style="height:${rowH}px">${bnr(nb2.s)}</div>`;continue}
+      if(nb&&nb.r===2){if(L===1&&!ws.length){h+=`<div class="ln bn st" style="height:${rowH}px">${bnr(nb.s)}<div class="bsm2">${BSM}</div></div>`;continue}h+=`<div class="ln bn" style="height:${rowH}px"><div class="bsm2">${BSM}</div></div>`;continue}
+      if(!ws.length){h+=`<div class="ln" style="height:${rowH}px"></div>`;continue}
+      const short=lineW(ws)*gfs/100<.72*aw;
+      for(const w of ws){const{s,a}=w;x+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${window.DT?DT(s,a,w.b0,w.e0):DM(Q[s-1].v[a-1].slice(w.b0,w.e0))}${w.last?`<span class="end">${N(a)}</span>`:''}</span>`}
+      h+=`<div class="ln${short?' ct':''}" style="height:${rowH}px">${x}</div>`}
     return h};
-  const fits=()=>mb.scrollHeight<=mb.clientHeight+1;
-  const fsOf=i=>{if(fsC.has(i))return fsC.get(i);mb.innerHTML='<div class="wr">'+inner(i)+'</div>';const L0=2.2;mb.style.lineHeight=L0;let lo=10,hi=pfs,r;mb.style.fontSize=hi+'px';
-    if(fits())r=hi;else{while(hi-lo>.5){const m=(lo+hi)/2;mb.style.fontSize=m+'px';if(fits())lo=m;else hi=m}r=lo}
-    mb.style.fontSize=r+'px';let a=L0,b=2.7;if(fits()){mb.style.lineHeight=b;if(fits())a=b;else{while(b-a>.01){const m=(a+b)/2;mb.style.lineHeight=m;if(fits())a=m;else b=m}}}
-    const o=[Math.floor(r*2)/2,Math.floor(a*100)/100];fsC.set(i,o);return o};
   const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px"><div class="pgfr"><div class="ph"><span>${jzTxt(i)}</span><span>${S0.n}</span></div>${body}<div class="pf">${N(i+1)}</div></div></div>`};
-  const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;const f=fsOf(i);return shell(i,`<div class="pgbody" style="font-size:${f[0]}px;line-height:${f[1]}"><div class="wr">${inner(i)}</div></div>`)};
+  const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
   function dims(){const r=bk.getBoundingClientRect(),aw=r.width,ah=r.height;spread=aw>=900&&aw/ah>1.25;if(spread){halfW=Math.round(Math.min(aw/2-16,(ah-12)/1.42));pageH=Math.round(Math.min(ah-12,halfW*1.5))}else if(aw<640){halfW=Math.round(aw);pageH=Math.round(ah)}else{pageH=Math.round(ah-8);halfW=Math.round(Math.min(aw,pageH/1.35))}pfs=Math.round(S.fs*(halfW<420?1.5:1.7));st.className='stage'+(spread?' sp':' one');st.style.width=(spread?halfW*2:halfW)+'px';st.style.height=pageH+'px';
-    if(mb)mb.parentNode.remove();const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0';m.innerHTML=shell(0,'<div class="pgbody"></div>');bk.append(m);mb=m.querySelector('.pgbody');fsC=new Map()}
+    if(mb)mb.parentNode.remove();const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0';m.innerHTML=shell(0,'<div class="pgbody"></div>');bk.append(m);mb=m.querySelector('.pgbody');calcLayout()}
   const viewOf=i=>spread?i>>1:i;
   const nextS=()=>{const cs=firstS(cur());for(let s=cs+1;s<=114;s++)if(viewOf(surahStartPage(s))>v)return s;return 0};
   const cur=()=>spread?2*v:v;
@@ -258,6 +274,7 @@ function bookView(P0,tgt,intro){
   let rt;const rs=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(busy)return;const c=cur();dims();v=viewOf(c);staticRender()},250)};
   addEventListener('resize',rs);
   addEventListener('hashchange',()=>{alive=false;if(BK.tok===tok)BK.alive=false;removeEventListener('keydown',key);removeEventListener('resize',rs)},{once:true});
+  document.fonts&&document.fonts.ready.then(()=>{if(alive&&!busy&&!fl){W100=0;dims();staticRender()}});
   dims();v=viewOf(P0);
   if(tgt){sel=tgt;staticRender('.sel');setTimeout(()=>{if(sel===tgt){sel=null;if(!busy)staticRender()}},2500)}else staticRender();
   if(intro){const c=document.createElement('div');c.className='cover';const S0=Q[firstS(P0)-1];c.innerHTML=`<i></i><b>سورة ${S0.n}</b><small>${N(S0.v.length)} آية</small>`;st.append(c);setTimeout(()=>c.remove(),1400)}
