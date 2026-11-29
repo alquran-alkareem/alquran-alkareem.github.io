@@ -1,22 +1,22 @@
 /* tajweed.js: tajweed coloring. Rule data: Quran.com API v4 (uthmani_tajweed), aligned letter by letter to the site's Tanzil text (tj.js). Text itself is never changed. */
 (function(){
 const RULES=[
-['madda_normal','مد طبيعي','٢ حركتين','#c98a00'],
-['madda_permissible','مد جائز (عارض / لين / منفصل)','٢ أو ٤ أو ٦ حركات','#e65100'],
-['madda_obligatory','مد واجب (متصل)','٤ أو ٥ حركات','#d32f2f'],
-['madda_necessary','مد لازم','٦ حركات','#8e1b1b'],
-['ghunnah','غنة','نون وميم مشددتان','#2e9e4f'],
-['ikhafa','إخفاء','','#1e88e5'],
-['ikhafa_shafawi','إخفاء شفوي','','#0288d1'],
+['madda_normal','مد طبيعي','٢ حركتين','#e0a800'],
+['madda_permissible','مد جائز (عارض / لين / منفصل)','٢ أو ٤ أو ٦ حركات','#ff7f0e'],
+['madda_obligatory','مد واجب (متصل)','٤ أو ٥ حركات','#e5202e'],
+['madda_necessary','مد لازم','٦ حركات','#7a3b12'],
+['ghunnah','غنة','نون وميم مشددتان','#3cb043'],
+['ikhafa','إخفاء','','#1f77ff'],
+['ikhafa_shafawi','إخفاء شفوي','','#00bcd4'],
 ['idgham_ghunnah','إدغام بغنة','','#00897b'],
-['idgham_wo_ghunnah','إدغام بلا غنة','','#7cb342'],
-['idgham_shafawi','إدغام شفوي','','#ab47bc'],
-['idgham_mutajanisayn','إدغام متجانسين','','#5e35b1'],
-['idgham_mutaqaribayn','إدغام متقاربين','','#3949ab'],
-['iqlab','إقلاب','','#8e24aa'],
-['qalaqah','قلقلة','','#d81b60'],
-['ham_wasl','همزة الوصل','','#8d6e63'],
-['laam_shamsiyah','لام شمسية','','#607d8b'],
+['idgham_wo_ghunnah','إدغام بلا غنة','','#b5cc18'],
+['idgham_shafawi','إدغام شفوي','','#6a3de8'],
+['idgham_mutajanisayn','إدغام متجانسين','','#3f51b5'],
+['idgham_mutaqaribayn','إدغام متقاربين','','#26d9a1'],
+['iqlab','إقلاب','','#9c27b0'],
+['qalaqah','قلقلة','','#e91e8c'],
+['ham_wasl','همزة الوصل','','#a1887f'],
+['laam_shamsiyah','لام شمسية','','#5c7c8a'],
 ['slnt','حرف لا يُنطق','','#9e9e9e']];
 const lighten=(h,k)=>{const n=parseInt(h.slice(1),16);const f=c=>Math.round(c+(255-c)*k);return '#'+[n>>16,n>>8&255,n&255].map(f).map(x=>x.toString(16).padStart(2,'0')).join('')};
 const st=document.createElement('style');
@@ -28,7 +28,7 @@ const KEY='qtj';let on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}
 let D=null,loading=false;
 const cache={};
 function spans(s,a){const k=s+':'+a;if(cache[k])return cache[k];const str=D.d[s-1][a-1];const out=[];if(str){let p=0;for(const tok of str.split(';')){const [d,l,c]=tok.split(',').map(Number);p+=d;out.push([p,p+l,D.codes[c]]);p+=l}}return cache[k]=out}
-window.DT=function(s,a){const t=Q[s-1].v[a-1];if(!on||!D)return DM(t);const sp=spans(s,a);if(!sp.length)return DM(t);let h='',p=0;for(const[b,e,c]of sp){if(b>p)h+=DM(t.slice(p,b));h+='<span class="tj-'+c+'">'+DM(t.slice(b,e))+'</span>';p=e}if(p<t.length)h+=DM(t.slice(p));return h};
+window.DT=function(s,a,b0,e0){const t=Q[s-1].v[a-1];if(b0==null){b0=0;e0=t.length}if(!on||!D)return DM(t.slice(b0,e0));const sp=spans(s,a);let h='',p=b0;for(const[b,e,c]of sp){if(e<=b0)continue;if(b>=e0)break;const bb=Math.max(b,b0),ee=Math.min(e,e0);if(bb>p)h+=DM(t.slice(p,bb));h+='<span class="tj-'+c+'">'+DM(t.slice(bb,ee))+'</span>';p=ee}if(p<e0)h+=DM(t.slice(p,e0));return h};
 function load(cb){if(D)return cb();if(loading)return;loading=true;window.TJP=window.TJP||[];let n=0;const fail=()=>{loading=false;on=false;try{localStorage.setItem(KEY,'0')}catch(e){}ui();alert('تعذر تحميل بيانات التجويد')};const done=()=>{if(++n<4)return;const P=window.TJP.slice().sort((x,y)=>(x.a||0)-(y.a||0));if(P.length<4)return fail();D={codes:P[0].codes,d:[].concat(...P.map(p=>p.d))};loading=false;cb()};for(let i=1;i<=4;i++){const sc=document.createElement('script');sc.src='tj'+i+'.js';sc.onload=done;sc.onerror=fail;document.head.appendChild(sc)}}
 function ui(){if(!sw)return;sw.classList.toggle('on',on);sw.setAttribute('aria-checked',on);lg.classList.toggle('off',!on)}
 function setOn(v,after){on=v;try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}ui();const rr=()=>{try{route()}catch(e){location.reload()}};if(v&&!D)load(rr);else rr()}
