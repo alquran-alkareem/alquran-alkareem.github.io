@@ -82,7 +82,7 @@ window.surahs=function(){
     if(q){idx=surahMatch(q);const k=sk(dig(q).replace(/^\s*سورة\s+/,'').replace(/^ال/,''));if(k&&!/^\d+$/.test(dig(q).trim()))idx=[...new Set([...idx,...Q.map((s,i)=>i).filter(i=>sname(i).includes(k))])]}
     else idx=Q.map((s,i)=>i);
     idx=idx.filter(i=>kind==='all'||Q[i].t===kind);
-    $('#l').innerHTML=idx.length?idx.map(i=>`<a class="sc" href="#/s/${i+1}"><span class="num"><i>${N(i+1)}</i></span><span><b>${Q[i].n}</b><small>${type(Q[i])} · ${N(Q[i].v.length)} آية</small><small class="pg">${info(i)}</small></span></a>`).join(''):`<div class="empty" style="grid-column:1/-1">لا توجد سورة بهذا الاسم.<br><a href="#/search?q=${encodeURIComponent(q)}">ابحث عنه في الآيات</a></div>`;
+    $('#l').innerHTML=idx.length?idx.map(i=>`<a class="sc" href="#/s/${i+1}"><span class="num"><i>${N(i+1)}</i></span><span><b>${Q[i].n}</b><small>${type(Q[i])} · ${N(Q[i].v.length)} آية</small><small class="pg">${info(i)}</small></span>${hasPb(i+1)?'<em class="pbm" title="فيها علامة"></em>':''}</a>`).join(''):`<div class="empty" style="grid-column:1/-1">لا توجد سورة بهذا الاسم.<br><a href="#/search?q=${encodeURIComponent(q)}">ابحث عنه في الآيات</a></div>`;
   };
   $('#f').oninput=draw;
   $('#ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;document.querySelectorAll('#ch button').forEach(x=>x.classList.toggle('on',x===b));draw()};
