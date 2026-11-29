@@ -21,6 +21,9 @@ function setNav(t){document.querySelectorAll('nav a').forEach(a=>a.classList.tog
 function head(t,sub,x){$('#h').textContent=t;$('#sub').textContent=sub||'';$('#hx').innerHTML=x||''}
 function markRead(s,a){last={s,a};put('qlast',last);const d=new Date().toISOString().slice(0,10);if(!days.includes(d)){days.push(d);put('qdays',days)}}
 function streak(){let n=0,d=new Date();for(;;){const k=d.toISOString().slice(0,10);if(days.includes(k))n++;else if(n||k!==new Date().toISOString().slice(0,10))break;d.setDate(d.getDate()-1)}return n}
+let pbs=get('qpb',[]);const isPb=p=>pbs.some(b=>b.p===p);
+function togglePb(p){if(isPb(p)){pbs=pbs.filter(b=>b.p!==p);toast('أُزيلت علامة الصفحة')}else{pbs.unshift({p,t:Date.now()});toast('حُفظت علامة الصفحة')}put('qpb',pbs)}
+const hasPb=s=>{if(!pbs.length)return false;const f=pageOfG(gid(s,1)),l=s<114?pageOfG(gid(s+1,1)):603;return pbs.some(b=>b.p>=f&&b.p<=l)};
 const isBm=(s,a)=>bms.some(b=>b.s===s&&b.a===a);
 function toggleBm(s,a){if(isBm(s,a)){bms=bms.filter(b=>!(b.s===s&&b.a===a));toast('أُزيلت العلامة')}else{bms.unshift({s,a,t:Date.now()});toast('حُفظت العلامة')}put('qbm',bms)}
 
@@ -40,7 +43,7 @@ function surahs(){
   h+=`<div class="stats"><div class="stat"><b>${N(streak())}</b><small>أيام متتالية</small></div><div class="stat"><b>${N(days.length)}</b><small>أيام قراءة</small></div><div class="stat"><b>${N(bms.length)}</b><small>علامات</small></div></div>`;
   h+='<input class="inp" id="f" placeholder="ابحث عن سورة بالاسم أو الرقم" autocomplete="off"><div class="list" id="l"></div>';
   app.innerHTML=h;
-  const draw=q=>{q=norm(q.trim());$('#l').innerHTML=Q.filter(s=>!q||norm(s.n).includes(q)||String(s.i)===q).map(s=>`<a class="item" href="#/s/${s.i}"><span class="num"><i>${N(s.i)}</i></span><span><b>${s.n}</b><small>${type(s)} · ${N(s.v.length)} آية</small></span></a>`).join('')};
+  const draw=q=>{q=norm(q.trim());$('#l').innerHTML=Q.filter(s=>!q||norm(s.n).includes(q)||String(s.i)===q).map(s=>`<a class="item" href="#/s/${s.i}"><span class="num"><i>${N(s.i)}</i></span><span><b>${s.n}</b><small>${type(s)} · ${N(s.v.length)} آية</small></span>${hasPb(s.i)?'<em class="pbm" title="فيها علامة"></em>':''}</a>`).join('')};
   draw('');$('#f').oninput=e=>draw(e.target.value);
 }
 
@@ -113,10 +116,11 @@ function hlAyah(text,words){
 }
 
 function bm(){
-  setNav('bm');head('العلامات المرجعية',N(bms.length)+' علامة');
-  if(!bms.length){app.innerHTML='<div class="empty">لا توجد علامات بعد.<br>اضغط ☆ بجانب أي آية لحفظها.</div>';return}
-  app.innerHTML=bms.map(b=>`<div class="res"><a href="#/s/${b.s}/${b.a}"><small>سورة ${Q[b.s-1].n} · آية ${N(b.a)}</small><div class="q" style="font-size:22px">${DM(Q[b.s-1].v[b.a-1])}</div></a><div style="margin-top:6px"><button data-d="${b.s}:${b.a}">حذف</button></div></div>`).join('');
-  app.onclick=e=>{const t=e.target.closest('[data-d]');if(!t)return;const[s,a]=t.dataset.d.split(':').map(Number);bms=bms.filter(b=>!(b.s===s&&b.a===a));put('qbm',bms);bm()};
+  setNav('bm');head('العلامات المرجعية',N(bms.length+pbs.length)+' علامة');
+  const pl=pbs.length?'<div class="res"><b>الصفحات المحفوظة</b><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px">'+pbs.map(b=>`<span class="pbi"><a href="#/p/${b.p+1}">صفحة ${N(b.p+1)}</a><button data-pd="${b.p}" aria-label="حذف">✕</button></span>`).join('')+'</div></div>':'';
+  app.onclick=e=>{const p=e.target.closest('[data-pd]');if(p){pbs=pbs.filter(b=>b.p!==+p.dataset.pd);put('qpb',pbs);bm();return}const t=e.target.closest('[data-d]');if(!t)return;const[s,a]=t.dataset.d.split(':').map(Number);bms=bms.filter(b=>!(b.s===s&&b.a===a));put('qbm',bms);bm()};
+  if(!bms.length){app.innerHTML=pl+'<div class="empty">لا توجد علامات بعد.<br>اضغط ☆ بجانب أي آية لحفظها.</div>';return}
+  app.innerHTML=pl+bms.map(b=>`<div class="res"><a href="#/s/${b.s}/${b.a}"><small>سورة ${Q[b.s-1].n} · آية ${N(b.a)}</small><div class="q" style="font-size:22px">${DM(Q[b.s-1].v[b.a-1])}</div></a><div style="margin-top:6px"><button data-d="${b.s}:${b.a}">حذف</button></div></div>`).join('');
 }
 
 function settings(){
@@ -203,7 +207,7 @@ function bookView(P0,tgt,intro){
       for(const w of ws){const{s,a}=w;x+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${window.DT?DT(s,a,w.b0,w.e0):DM(Q[s-1].v[a-1].slice(w.b0,w.e0))}${w.last?`<span class="end">${N(a)}</span>`:''}</span>`}
       h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fl2.toFixed(2)}px">${x}</div>`}
     return h};
-  const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px"><div class="pgfr"><div class="ph"><span>${jzTxt(i)}</span><span>${S0.n}</span></div>${body}<div class="pf">${N(i+1)}</div></div></div>`};
+  const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"><div class="ph"><span>${jzTxt(i)}</span><span>${S0.n}</span></div>${body}<div class="pf">${N(i+1)}</div></div></div>`};
   const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
   function dims(){const r=bk.getBoundingClientRect(),aw=r.width,ah=r.height;spread=aw>=900&&aw/ah>1.25;if(spread){halfW=Math.round(Math.min(aw/2-16,(ah-12)/1.42));pageH=Math.round(Math.min(ah-12,halfW*1.5))}else if(aw<640){halfW=Math.round(aw);pageH=Math.round(ah)}else{pageH=Math.round(ah-8);halfW=Math.round(Math.min(aw,pageH/1.35))}pfs=Math.round(S.fs*(halfW<420?1.5:1.7));st.className='stage'+(spread?' sp':' one');st.style.width=(spread?halfW*2:halfW)+'px';st.style.height=pageH+'px';
     if(mb)mb.parentNode.remove();const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0';m.innerHTML=shell(0,'<div class="pgbody"></div>');bk.append(m);mb=m.querySelector('.pgbody');calcLayout()}
@@ -217,7 +221,7 @@ function bookView(P0,tgt,intro){
   function ui(){
     const i=cur();$('#lb').textContent=spread?`صفحة ${N(i+1)}${i+2<=P?' – '+N(i+2):''} من ${N(P)}`:`صفحة ${N(i+1)} من ${N(P)}`;
     const sl=$('#sl');sl.value=i;
-    const cs=firstS(i);head('سورة '+Q[cs-1].n,`${type(Q[cs-1])} · صفحة ${N(i+1)}`,`<a href="#/" class="hb" aria-label="الرئيسية">⌂</a><a href="#/search" class="hb" aria-label="بحث">⌕</a><button id="md" style="display:none"></button>`);$('#md').onclick=()=>{S.mode='ayah';saveS();const[s,a]=locate(PS[cur()]);location.hash='#/s/'+s+'/'+a;route()};
+    const cs=firstS(i);head('سورة '+Q[cs-1].n,`${type(Q[cs-1])} · صفحة ${N(i+1)}`,`<button id="pbk" class="hb pbk${isPb(i)?' sv':''}" aria-label="علامة الصفحة">${isPb(i)?"★":"☆"}</button><a href="#/" class="hb" aria-label="الرئيسية">⌂</a><a href="#/search" class="hb" aria-label="بحث">⌕</a><button id="md" style="display:none"></button>`);$('#pbk').onclick=()=>{togglePb(cur());staticRender()};$('#md').onclick=()=>{S.mode='ayah';saveS();const[s,a]=locate(PS[cur()]);location.hash='#/s/'+s+'/'+a;route()};
     $('#ps').textContent=cs>1?'› '+Q[cs-2].n:'';$('#ps').style.visibility=cs>1?'visible':'hidden';
     const nsx=nextS();$('#ns').textContent=nsx?Q[nsx-1].n+' ‹':'';$('#ns').style.visibility=nsx?'visible':'hidden';
     $('#ps').dataset.s=cs-1;$('#ns').dataset.s=nsx;
