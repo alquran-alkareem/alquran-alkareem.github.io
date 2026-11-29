@@ -94,9 +94,18 @@ const TF={};const TKEY='qtf1_';
 async function loadTafsir(s){
   if(TF[s])return TF[s];
   try{const c=localStorage.getItem(TKEY+s);if(c){TF[s]=JSON.parse(c);return TF[s]}}catch(e){}
-  const r=await fetch('https://quranenc.com/api/v1/translation/sura/arabic_moyassar/'+s);
-  if(!r.ok)throw new Error('http');
-  const j=await r.json();const m={};(j.result||[]).forEach(x=>{m[+x.aya]={t:x.translation,f:x.footnotes||''}});
+  let m=null;
+  try{
+    const ST=[1, 9, 25, 44, 81];let ci=0;ST.forEach((v,k)=>{if(s>=v)ci=k});
+    window.__tfC=window.__tfC||{};
+    if(!window.__tfC[ci]){const lr=await fetch('tf'+(ci+1)+'.json?v=1');if(!lr.ok)throw new Error('http');window.__tfC[ci]=await lr.json()}
+    const raw=window.__tfC[ci][s];if(raw){m={};Object.keys(raw).forEach(k=>{m[+k]={t:raw[k][0],f:raw[k][1]||''}})}
+  }catch(e){m=null}
+  if(!m){
+    const r=await fetch('https://quranenc.com/api/v1/translation/sura/arabic_moyassar/'+s);
+    if(!r.ok)throw new Error('http');
+    const j=await r.json();m={};(j.result||[]).forEach(x=>{m[+x.aya]={t:x.translation,f:x.footnotes||''}});
+  }
   TF[s]=m;try{localStorage.setItem(TKEY+s,JSON.stringify(m))}catch(e){}
   return m;
 }
