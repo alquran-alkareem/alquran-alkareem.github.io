@@ -189,18 +189,19 @@ function bookView(P0,tgt,intro){
     if(!W100){W100=measureW()}
     const hi=ah/15/1.5;gfs=Math.max(9,Math.min(100*aw*.98/W100,hi/1.15));gfs=Math.floor(gfs*2)/2;rowH=Math.min(ah/15,hi*1.5)};
   const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-(spread?20:0);let h='';const skip={};
-    for(let L=1;L<=15;L++){const ws=R[L];let x='';const b=bn[L+1]||null;
+    let LM=15;if(i<2){LM=1;for(let L=1;L<=15;L++)if(R[L].length)LM=L}const rh=i<2?Math.min(rowH*1.35,gfs*3.2):rowH;
+    for(let L=1;L<=LM;L++){const ws=R[L];let x='';const b=bn[L+1]||null;
       const bnr=(s,r)=>{const S0=Q[s-1];return `<div class="sh"><div class="cart">سورة ${S0.n}</div></div>`};
       if(skip[L])continue;
       // banner rows for the surah that starts on a later line
       const nb=bn[L+1],nb2=bn[L+2];
-      if(nb&&nb.r===1){h+=`<div class="ln bn" style="height:${rowH}px">${bnr(nb.s)}</div>`;continue}
-      if(nb2&&nb2.r===2){h+=`<div class="ln bn" style="height:${rowH}px">${bnr(nb2.s)}</div>`;continue}
-      if(nb&&nb.r===2){if(L===1&&!ws.length){h+=`<div class="ln bn st" style="height:${rowH}px">${bnr(nb.s)}<div class="bsm2">${BSM}</div></div>`;continue}h+=`<div class="ln bn" style="height:${rowH}px"><div class="bsm2">${BSM}</div></div>`;continue}
-      if(!ws.length){h+=`<div class="ln" style="height:${rowH}px"></div>`;continue}
+      if(nb&&nb.r===1){h+=`<div class="ln bn" style="height:${rh}px">${bnr(nb.s)}</div>`;continue}
+      if(nb2&&nb2.r===2){h+=`<div class="ln bn" style="height:${rh}px">${bnr(nb2.s)}</div>`;continue}
+      if(nb&&nb.r===2){if(L===1&&!ws.length){h+=`<div class="ln bn st" style="height:${rh}px">${bnr(nb.s)}<div class="bsm2">${BSM}</div></div>`;continue}h+=`<div class="ln bn" style="height:${rh}px"><div class="bsm2">${BSM}</div></div>`;continue}
+      if(!ws.length){h+=`<div class="ln" style="height:${rh}px"></div>`;continue}
       const lw=lineW(ws);const fl2=Math.max(gfs*.8,Math.min(gfs*1.18,100*aw*.985/lw));const short=lw*fl2/100<.86*aw;
       for(const w of ws){const{s,a}=w;x+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${window.DT?DT(s,a,w.b0,w.e0):DM(Q[s-1].v[a-1].slice(w.b0,w.e0))}${w.last?`<span class="end">${N(a)}</span>`:''}</span>`}
-      h+=`<div class="ln${short?' ct':''}" style="height:${rowH}px;font-size:${fl2.toFixed(2)}px">${x}</div>`}
+      h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fl2.toFixed(2)}px">${x}</div>`}
     return h};
   const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px"><div class="pgfr"><div class="ph"><span>${jzTxt(i)}</span><span>${S0.n}</span></div>${body}<div class="pf">${N(i+1)}</div></div></div>`};
   const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
