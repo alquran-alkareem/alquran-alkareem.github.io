@@ -24,6 +24,7 @@ function streak(){let n=0,d=new Date();for(;;){const k=d.toISOString().slice(0,1
 let pbs=get('qpb',[]);const isPb=p=>pbs.some(b=>b.p===p);
 function togglePb(p){if(isPb(p)){pbs=pbs.filter(b=>b.p!==p);toast('أُزيلت علامة الصفحة')}else{pbs.unshift({p,t:Date.now()});toast('حُفظت علامة الصفحة')}put('qpb',pbs)}
 const hasPb=s=>{if(!pbs.length)return false;const f=pageOfG(gid(s,1)),l=s<114?pageOfG(gid(s+1,1)):603;return pbs.some(b=>b.p>=f&&b.p<=l)};
+const bmTxt=()=>N(bms.length)+' علامة · '+N(pbs.length)+' صفحة';
 const isBm=(s,a)=>bms.some(b=>b.s===s&&b.a===a);
 function toggleBm(s,a){if(isBm(s,a)){bms=bms.filter(b=>!(b.s===s&&b.a===a));toast('أُزيلت العلامة')}else{bms.unshift({s,a,t:Date.now()});toast('حُفظت العلامة')}put('qbm',bms)}
 
@@ -32,15 +33,15 @@ function home(){
   const lp=last?pageOfSA(last.s,last.a)+1:1;
   let h=`<div class="logo"><b>﷽</b><small>قراءة القرآن الكريم · ١١٤ سورة · ٦٠٤ صفحة</small></div>`;
   h+=`<a class="hero" href="#/p/${lp}"><small>${last?'أكمل من حيث توقفت':'ابدأ القراءة'}</small><b>${last?'سورة '+Q[last.s-1].n+' · صفحة '+N(lp):'سورة الفاتحة · صفحة ١'}</b></a>`;
-  h+=`<div class="stats"><div class="stat"><b>${N(streak())}</b><small>أيام متتالية</small></div><div class="stat"><b>${N(days.length)}</b><small>أيام قراءة</small></div><div class="stat"><b>${N(bms.length)}</b><small>علامات</small></div></div>`;
-  h+=`<div class="tiles"><a href="#/p/1"><i>▤</i>المصحف<small>الصفحات</small></a><a href="#/surahs"><i>☰</i>الفهرس<small>١١٤ سورة</small></a><a href="#/adhkar"><i>☀</i>الأذكار<small>حصن المسلم</small></a><a href="#/search"><i>⌕</i>البحث<small>في الآيات</small></a><a href="#/bm"><i>★</i>العلامات<small>${N(bms.length)} علامة</small></a><a href="#/set"><i>⚙</i>الإعدادات<small>الخط والمظهر</small></a></div><div class="foot">النص: Tanzil · الصوت: مشاري العفاسي</div>`;
+  h+=`<div class="stats"><div class="stat"><b>${N(streak())}</b><small>أيام متتالية</small></div><div class="stat"><b>${N(days.length)}</b><small>أيام قراءة</small></div><div class="stat"><b>${N(bms.length+pbs.length)}</b><small>علامات</small></div></div>`;
+  h+=`<div class="tiles"><a href="#/p/1"><i>▤</i>المصحف<small>الصفحات</small></a><a href="#/surahs"><i>☰</i>الفهرس<small>١١٤ سورة</small></a><a href="#/adhkar"><i>☀</i>الأذكار<small>حصن المسلم</small></a><a href="#/search"><i>⌕</i>البحث<small>في الآيات</small></a><a href="#/bm"><i>★</i>العلامات<small>${bmTxt()}</small></a><a href="#/set"><i>⚙</i>الإعدادات<small>الخط والمظهر</small></a></div><div class="foot">النص: Tanzil · الصوت: مشاري العفاسي</div>`;
   app.innerHTML=h;
 }
 function surahs(){
   setNav('home');head('فهرس السور','114 سورة · 6236 آية');
   let h='';
   if(last)h+=`<a class="hero" href="#/s/${last.s}/${last.a}"><small>أكمل من حيث توقفت</small><b>سورة ${Q[last.s-1].n} · آية ${N(last.a)}</b></a>`;
-  h+=`<div class="stats"><div class="stat"><b>${N(streak())}</b><small>أيام متتالية</small></div><div class="stat"><b>${N(days.length)}</b><small>أيام قراءة</small></div><div class="stat"><b>${N(bms.length)}</b><small>علامات</small></div></div>`;
+  h+=`<div class="stats"><div class="stat"><b>${N(streak())}</b><small>أيام متتالية</small></div><div class="stat"><b>${N(days.length)}</b><small>أيام قراءة</small></div><div class="stat"><b>${N(bms.length+pbs.length)}</b><small>علامات</small></div></div>`;
   h+='<input class="inp" id="f" placeholder="ابحث عن سورة بالاسم أو الرقم" autocomplete="off"><div class="list" id="l"></div>';
   app.innerHTML=h;
   const draw=q=>{q=norm(q.trim());$('#l').innerHTML=Q.filter(s=>!q||norm(s.n).includes(q)||String(s.i)===q).map(s=>`<a class="item" href="#/s/${s.i}"><span class="num"><i>${N(s.i)}</i></span><span><b>${s.n}</b><small>${type(s)} · ${N(s.v.length)} آية</small></span>${hasPb(s.i)?'<em class="pbm" title="فيها علامة"></em>':''}</a>`).join('')};
@@ -116,7 +117,7 @@ function hlAyah(text,words){
 }
 
 function bm(){
-  setNav('bm');head('العلامات المرجعية',N(bms.length+pbs.length)+' علامة');
+  setNav('bm');head('العلامات المرجعية',bmTxt());
   const pl=pbs.length?'<div class="res"><b>الصفحات المحفوظة</b><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px">'+pbs.map(b=>`<span class="pbi"><a href="#/p/${b.p+1}">صفحة ${N(b.p+1)}</a><button data-pd="${b.p}" aria-label="حذف">✕</button></span>`).join('')+'</div></div>':'';
   app.onclick=e=>{const p=e.target.closest('[data-pd]');if(p){pbs=pbs.filter(b=>b.p!==+p.dataset.pd);put('qpb',pbs);bm();return}const t=e.target.closest('[data-d]');if(!t)return;const[s,a]=t.dataset.d.split(':').map(Number);bms=bms.filter(b=>!(b.s===s&&b.a===a));put('qbm',bms);bm()};
   if(!bms.length){app.innerHTML=pl+'<div class="empty">لا توجد علامات بعد.<br>اضغط ☆ بجانب أي آية لحفظها.</div>';return}
