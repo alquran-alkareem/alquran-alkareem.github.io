@@ -222,7 +222,7 @@ function bookView(P0,tgt,intro){
   function ui(){
     const i=cur();$('#lb').textContent=spread?`صفحة ${N(i+1)}${i+2<=P?' – '+N(i+2):''} من ${N(P)}`:`صفحة ${N(i+1)} من ${N(P)}`;
     const sl=$('#sl');sl.value=i;
-    const cs=firstS(i);head('سورة '+Q[cs-1].n,`${type(Q[cs-1])} · صفحة ${N(i+1)}`,`<button id="pbk" class="hb pbk${isPb(i)?' sv':''}" aria-label="علامة الصفحة">${isPb(i)?"★":"☆"}</button><a href="#/" class="hb" aria-label="الرئيسية">⌂</a><a href="#/search" class="hb" aria-label="بحث">⌕</a><button id="md" style="display:none"></button>`);$('#pbk').onclick=()=>{togglePb(cur());staticRender()};$('#md').onclick=()=>{S.mode='ayah';saveS();const[s,a]=locate(PS[cur()]);location.hash='#/s/'+s+'/'+a;route()};
+    const cs=firstS(i);head('سورة '+Q[cs-1].n,`${type(Q[cs-1])} · صفحة ${N(i+1)}`,`<button id="ppl" class="hb pbk" aria-label="تشغيل الصفحة">${playK?"❚❚":"▶"}</button><button id="pbk" class="hb pbk${isPb(i)?' sv':''}" aria-label="علامة الصفحة">${isPb(i)?"★":"☆"}</button><a href="#/" class="hb" aria-label="الرئيسية">⌂</a><a href="#/search" class="hb" aria-label="بحث">⌕</a><button id="md" style="display:none"></button>`);$('#ppl').onclick=()=>{if(playK||playing){stop();return}const[ps,pa]=locate(PS[cur()]);play(ps,pa)};$('#pbk').onclick=()=>{togglePb(cur());staticRender()};$('#md').onclick=()=>{S.mode='ayah';saveS();const[s,a]=locate(PS[cur()]);location.hash='#/s/'+s+'/'+a;route()};
     $('#ps').textContent=cs>1?'› '+Q[cs-2].n:'';$('#ps').style.visibility=cs>1?'visible':'hidden';
     const nsx=nextS();$('#ns').textContent=nsx?Q[nsx-1].n+' ‹':'';$('#ns').style.visibility=nsx?'visible':'hidden';
     $('#ps').dataset.s=cs-1;$('#ns').dataset.s=nsx;
