@@ -61,9 +61,9 @@ function listSurah(s,a){
   let h=`<div class="banner"><b>سورة ${S0.n}</b><small>${type(S0)} · ${N(S0.v.length)} آية · رقم ${N(s)}</small></div>`;
   if(s!==1&&s!==9)h+=`<div class="bsm q" style="font-size:${S.fs}px">${BSM}</div>`;
   if(S.mode==='ayah'){
-    h+=S0.v.map((t,k)=>{const n=k+1;return `<div class="ay" id="a${n}" data-a="${n}"><div class="bar"><span>${N(s)}:${N(n)}</span><button class="pl" data-p="${n}">▶</button><button data-c="${n}">⧉</button><button data-b="${n}" class="${isBm(s,n)?'on':''}">${isBm(s,n)?'★':'☆'}</button></div><div class="q" style="font-size:${S.fs}px">${DM(t)}</div></div>`}).join('');
+    h+=S0.v.map((t,k)=>{const n=k+1;return `<div class="ay" id="a${n}" data-a="${n}"><div class="bar"><span>${N(s)}:${N(n)}</span><button class="pl" data-p="${n}">▶</button><button data-c="${n}">⧉</button><button data-b="${n}" class="${isBm(s,n)?'on':''}">${isBm(s,n)?'★':'☆'}</button></div><div class="q" style="font-size:${S.fs}px">${window.DT?DT(s,n):DM(t)}</div></div>`}).join('');
   }else{
-    h+=`<div class="mushaf q" style="font-size:${S.fs}px">`+S0.v.map((t,k)=>`<span id="a${k+1}" data-a="${k+1}">${DM(t)}</span><span class="end" data-b="${k+1}">${N(k+1)}</span>`).join(' ')+'</div>';
+    h+=`<div class="mushaf q" style="font-size:${S.fs}px">`+S0.v.map((t,k)=>`<span id="a${k+1}" data-a="${k+1}">${window.DT?DT(s,k+1):DM(t)}</span><span class="end" data-b="${k+1}">${N(k+1)}</span>`).join(' ')+'</div>';
   }
   h+=`<div class="navr">${s<114?`<a href="#/s/${s+1}">← ${Q[s].n}</a>`:''}${s>1?`<a href="#/s/${s-1}">${Q[s-2].n} →</a>`:''}</div><div class="foot">النص: المصحف العثماني برواية حفص عن عاصم (Tanzil) · الصوت: مشاري العفاسي (islamic.network)</div>`;
   app.innerHTML=h;
@@ -174,7 +174,7 @@ function bookView(P0,tgt,intro){
   const lastG=i=>(i+1<P?PS[i+1]:6236+1)-1;
   const inner=i=>{let h='';for(let g=PS[i],e=lastG(i);g<=e;g++){const[s,a]=locate(g),S0=Q[s-1];
     if(a===1){h+=`<div class="sh"><div class="cart">سورة ${S0.n}</div><small>${type(S0)} · ${N(S0.v.length)} آية</small></div>`+(s!==1&&s!==9?`<div class="bsm2">${BSM}</div>`:'')}
-    h+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${DM(S0.v[a-1])}<span class="end">${N(a)}</span></span> `}
+    h+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${window.DT?DT(s,a):DM(S0.v[a-1])}<span class="end">${N(a)}</span></span> `}
     return h};
   const fits=()=>mb.scrollHeight<=mb.clientHeight+1;
   const fsOf=i=>{if(fsC.has(i))return fsC.get(i);mb.innerHTML='<div class="wr">'+inner(i)+'</div>';const L0=2.2;mb.style.lineHeight=L0;let lo=10,hi=pfs,r;mb.style.fontSize=hi+'px';
