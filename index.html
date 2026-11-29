@@ -194,4 +194,4 @@ if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);
 reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update().catch(function(){})});
 setInterval(function(){reg.update().catch(function(){})},3600000)}).catch(function(){})})})();
-</script><script src="name.js"></script></body></html>
+</script><script src="name.js"></script><script src="tajweed.js"></script></body></html>
