@@ -180,10 +180,10 @@ function bookView(P0,tgt,intro){
       if(R[L].length)R[L][R[L].length-1].last=true}
     return{R,bn}};
   const lineW=ws=>{let w=0,n=0;for(const x of ws){const t=Q[x.s-1].v[x.a-1];w+=mw(t.slice(x.b0,x.e0));n++;if(x.last)w+=125}return w+Math.max(0,n-1)*28};
-  const calcLayout=()=>{const aw=mb.clientWidth,ah=mb.clientHeight;
+  const calcLayout=()=>{const aw=mb.clientWidth-(spread?20:0),ah=mb.clientHeight;
     if(!W100){const f=[];for(let i=0;i<P;i++){const{R}=pageRows(i);for(let L=1;L<=15;L++)if(R[L].length>=4)f.push(lineW(R[L]))}f.sort((x,y)=>x-y);W100=f[Math.floor(f.length*.5)]||2200}
     const hi=ah/15/1.5;gfs=Math.max(9,Math.min(100*aw*.98/W100,hi/1.15));gfs=Math.floor(gfs*2)/2;rowH=Math.min(ah/15,hi*1.5)};
-  const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth;let h='';const skip={};
+  const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-(spread?20:0);let h='';const skip={};
     for(let L=1;L<=15;L++){const ws=R[L];let x='';const b=bn[L+1]||null;
       const bnr=(s,r)=>{const S0=Q[s-1];return `<div class="sh"><div class="cart">سورة ${S0.n}</div></div>`};
       if(skip[L])continue;
