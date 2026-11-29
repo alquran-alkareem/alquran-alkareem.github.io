@@ -5,6 +5,8 @@
   function getName() {
     try { return (localStorage.getItem(NAME_KEY) || '').slice(0, 40); } catch (e) { return ''; }
   }
+  function markAsked() { try { localStorage.setItem('visitorNameAsked', '1'); } catch (e) {} }
+  function wasAsked() { try { return !!localStorage.getItem('visitorNameAsked'); } catch (e) { return true; } }
   function saveName(n) { try { localStorage.setItem(NAME_KEY, n); } catch (e) {} }
   function send(name, tries) {
     tries = tries || 0;
@@ -62,10 +64,17 @@
       var v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 40);
       if (!v) return;
       saveName(v);
+      markAsked();
       send(v);
       render(false);
     };
     bar.appendChild(ok);
+    if (!current) {
+      var sk = el('button', LINK, 'تخطي');
+      sk.type = 'button';
+      sk.onclick = function () { markAsked(); render(false); };
+      bar.appendChild(sk);
+    }
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok.click(); });
   }
   function render(editing) {
@@ -94,7 +103,7 @@
   function watch() {
     var app = document.getElementById('app');
     if (!app) return;
-    render(false);
+    if (isHome() && !getName() && !wasAsked()) { markAsked(); render(true); } else render(false);
     logOnce();
     new MutationObserver(function () {
       if (!document.getElementById('vngreet') && isHome()) render(false);
