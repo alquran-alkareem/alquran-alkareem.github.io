@@ -21,7 +21,7 @@ const ICON={
 const st=document.createElement('style');
 st.textContent=`
 .qpo{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:70;display:flex;align-items:flex-end;justify-content:center}
-.qps{background:var(--bg);color:var(--fg);width:min(100%,560px);height:auto;max-height:92vh;display:flex;flex-direction:column;border-radius:20px 20px 0 0;padding:10px 10px 6px;gap:8px;box-shadow:0 -8px 30px rgba(0,0,0,.45)}
+.qps{background:var(--bg);color:var(--fg);width:min(100%,560px);height:92vh;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;border-radius:20px 20px 0 0;padding:10px 10px 6px;gap:8px;box-shadow:0 -8px 30px rgba(0,0,0,.45)}
 .qph{display:flex;align-items:center;gap:8px;background:var(--ac);color:var(--card);border-radius:16px;padding:7px 9px;flex:none}
 .qph .qsh{width:42px;height:42px;flex:none;border:0;border-radius:12px;background:rgba(0,0,0,.2);color:inherit;display:grid;place-items:center;padding:0}
 .qph .qsh svg{width:22px;height:22px}
@@ -32,17 +32,17 @@ st.textContent=`
 .qph .qbd svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
 .qph .qbd i{position:relative;font-style:normal;font-size:13px;font-weight:700;line-height:1}
 .qpa{position:relative;flex:none;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 14px 10px}
-.qpa .t{font-family:var(--q);font-size:24px;line-height:2.05;text-align:right;max-height:28vh;overflow:auto}
+.qpa .t{font-family:var(--q);font-size:24px;line-height:2.05;text-align:right;max-height:30vh;overflow:auto;scrollbar-width:thin}
 .qpa .n{display:block;margin-top:6px;text-align:left;font-size:12px;color:var(--gold)}
-.qpmid{display:flex;gap:8px;min-height:0;align-items:flex-start}
+.qpmid{display:flex;gap:8px;flex:1 1 auto;min-height:0;align-items:stretch}
 .qpmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .qpt{display:flex;flex:none;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;gap:2px}
 .qpt button{flex:1;min-width:0;background:none;border:0;border-radius:10px;padding:9px 2px;font:inherit;font-size:15px;color:var(--fg)}
 .qpt button.on{background:var(--ac);color:var(--card)}
-.qpb{flex:1 1 auto;min-height:130px;max-height:46vh;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;font-size:17px;line-height:1.95;text-align:right}
+.qpb{flex:1 1 auto;min-height:0;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;font-size:17px;line-height:1.95;text-align:right}
 .qpb .na{color:var(--mut);font-size:15px;line-height:1.9}
 .qpb .nt{margin-top:10px;font-size:14px;color:var(--mut)}
-.qpside{flex:none;display:flex;flex-direction:column;gap:8px}
+.qpside{flex:none;display:flex;flex-direction:column;gap:8px;overflow:auto;padding-bottom:2px}
 .qpside button{width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--card);border:1px solid var(--bd);color:var(--ac)}
 .qpside button.on{background:var(--ac);border-color:var(--ac);color:var(--card)}
 .qpside svg{width:22px;height:22px}
