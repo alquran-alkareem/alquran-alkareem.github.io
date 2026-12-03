@@ -122,7 +122,7 @@ async function showTafsir(s,a){
     if(x&&x.f){const f=document.createElement('div');f.className='tfn';f.textContent=x.f;b.append(f)}
   }catch(e){const b=document.getElementById('tfb');if(b)b.textContent='تعذر تحميل التفسير (يحتاج إنترنت).'}
 }
-window.showTafsir=showTafsir;
+window.showTafsir=showTafsir;window.loadTafsirData=loadTafsir;
 const parseRef=t=>{const m=dig(t||'').match(/(\d+)\s*:\s*(\d+)/);return m?[+m[1],+m[2]]:null};
 const TAFSIR_ON=true;
 function decorate(){
@@ -161,3 +161,4 @@ st.textContent=`
 `;
 document.head.append(st);
 })();
+;(function(){const s=document.createElement('script');s.src='panel.js';document.head.appendChild(s)})();
