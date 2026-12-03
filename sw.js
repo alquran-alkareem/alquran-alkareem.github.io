@@ -1,4 +1,4 @@
-const V="v48";const C="quran-"+V;
+const V="v49";const C="quran-"+V;
 const CORE=["./","index.html","app.js","name.js","reciters.js","ext.js","tajweed.js","hafs.css","lines.js","tj1.js","tj2.js","tj3.js","tj4.js","tk.js","panel.js","q1.js","q2.js","q3.js","q4.js","q5.js","q6.js","q7.js","q8.js","manifest.webmanifest"];
 const DATA=["mas0.js","mas1.js","mas2.js","mas3.js","mas4.js","mas5.js","mas6.js","mas7.js","mas8.js","mas9.js","mas10.js","mas11.js","mas12.js","mas13.js","mas14.js","mas15.js","mas16.js","mas17.js","mas18.js","mas19.js","mas20.js","mas21.js","mas22.js","qir0.js","qir1.js","qir2.js","qir3.js","qir4.js","qir5.js","qir6.js","qir7.js","qir8.js","qir9.js","qir10.js","qir11.js","qir12.js","qir13.js","qir14.js","qir15.js","qir16.js","qir17.js","qir18.js","qir19.js","qir20.js","qir21.js","tf1.js","tf2.js","tf3.js","tf4.js","tf5.js","tf6.js","tf7.js","tf8.js","tf9.js","tf10.js","tf11.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(CORE.map(f=>c.add(new Request(f,{cache:"reload"}))))))});
