@@ -229,26 +229,62 @@ function bind(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
 })();
 
-// ---- mushaf: bottom bar wiring (play + search live in the bottom bar) ----
+// ---- mushaf: bar 2 with five items (prev surah, search, index emblem, play, next surah) ----
 (function(){
-function wire(){
-  const ctl=document.querySelector('.ctl');if(!ctl)return;
-  const r1=ctl.querySelector('.r1'),ppl=document.getElementById('ppl');
-  if(!r1||!ppl)return;
-  let pb=r1.querySelector('.qbb[data-k=play]'),sb=r1.querySelector('.qbb[data-k=search]');
-  if(!pb){
-    pb=document.createElement('button');pb.className='qbb';pb.dataset.k='play';pb.setAttribute('aria-label','\u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0635\u0641\u062D\u0629');pb.textContent='\u25B6';
-    sb=document.createElement('a');sb.className='qbb';sb.dataset.k='search';sb.href='#/search';sb.setAttribute('aria-label','\u0628\u062D\u062B');sb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.6 4.6"/></svg>';
-    r1.append(pb,sb);
-    new MutationObserver(function(){pb.textContent=(ppl.textContent||'').trim()||'\u25B6'}).observe(ppl,{childList:true,characterData:true,subtree:true});
+const IC={
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.2"/><path d="M15.3 15.3l5.1 5.1"/><path d="M8.3 11.7a2.6 2.6 0 0 1 2.6-2.6"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><path d="M9.1 6.5c0-1 1.1-1.5 1.9-1l7.2 5.2c.7.5.7 1.5 0 2L11 17.9c-.8.5-1.9 0-1.9-1z" fill="currentColor"/><path d="M20.9 9.3a4.7 4.7 0 0 1 0 5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+ emblem:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M24 3.6l5.1 5.1h7.2v7.2l5.1 5.1-5.1 5.1v7.2h-7.2L24 44.4l-5.1-5.1h-7.2v-7.2L6.6 27l5.1-5.1V14.7h7.2z"/><path d="M16.2 19.9c2.6-1.2 5.4-1.2 7.8.7 2.4-1.9 5.2-1.9 7.8-.7v9.1c-2.6-1.2-5.4-1.2-7.8.7-2.4-1.9-5.2-1.9-7.8-.7z"/><path d="M24 20.6v9.1"/></svg>',
+ prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 5.8L15.8 12l-6.2 6.2"/></svg>',
+ next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 5.8L8.2 12l6.2 6.2"/></svg>'
+};
+function css(){if(document.getElementById('qbarcss'))return;var st=document.createElement('style');st.id='qbarcss';st.textContent=
+'.ctl{flex-direction:column!important}'
++'.ctl .r1{order:1!important;height:20px!important;font-size:11px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0 4px!important;color:var(--fg)!important;opacity:.72}'
++'.ctl .r1 a,.ctl .r1 button{color:var(--ac)!important;background:none!important;border:0!important;font-size:11px!important;height:20px!important;padding:0 2px!important}'
++'#lb{color:var(--fg)!important;opacity:.8!important}'
++'.ctl .r2{order:2!important}.ctl .r2 input{accent-color:#6B4A2F}'
++'.ctl .r2{order:2!important;background:#3F5145!important;border-radius:16px!important;padding:4px 8px!important}'
++'body.dark .ctl .r2{background:#465A4E!important}'
++'.ctl .r2 button{color:#F3EAD9!important;background:none!important;border:0!important}'
++'body.dark .ctl .r2 button{color:#F3EAD9!important}'
++'.ctl .r2 input{-webkit-appearance:none;appearance:none;background:transparent!important}'
++'.ctl .r2 input::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:rgba(255,255,255,.34)}'
++'body.dark .ctl .r2 input::-webkit-slider-runnable-track{background:rgba(255,255,255,.26)}'
++'.ctl .r2 input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-6px;border-radius:50%;background:#E7D9B8;border:2px solid #3F5145}'
++'body.dark .ctl .r2 input::-webkit-slider-thumb{background:#E7D9B8;border-color:#465A4E}'
++'.qbar{order:3!important;display:flex;align-items:center;justify-content:space-between;background:#3F5145;border-radius:20px;padding:4px 6px;margin-top:6px}'
++'body.dark .qbar{background:#465A4E}'
++'.qbar .qbi{flex:1;height:50px;display:grid;place-items:center;background:none;border:0;border-radius:14px;color:#F3EAD9;padding:0;text-decoration:none;-webkit-tap-highlight-color:transparent}'
++'body.dark .qbar .qbi{color:#F3EAD9}'
++'.qbar .qbi:active{background:rgba(127,127,127,.18)}'
++'.qbar .qbi svg{width:26px;height:26px}'
++'.qbar .qbc{flex:1.5}'
++'.qbar .qbc svg{width:40px;height:40px}'
++'.qbar .qbprev,.qbar .qbnext{flex:.8}'
++'.qbar .qbprev svg,.qbar .qbnext svg{width:22px;height:22px;opacity:.85}';(document.body||document.head).appendChild(st)}
+function build(){
+  const ctl=document.querySelector('.ctl');if(!ctl)return;css();
+  let bar=ctl.querySelector('.qbar');
+  if(!bar){
+    bar=document.createElement('div');bar.className='qbar';
+    bar.innerHTML='<button class="qbi qbprev" aria-label="السورة السابقة">'+IC.prev+'</button>'
+      +'<a class="qbi" href="#/search" aria-label="بحث">'+IC.search+'</a>'
+      +'<a class="qbi qbc" href="#/surahs" aria-label="الفهرس">'+IC.emblem+'</a>'
+      +'<button class="qbi qbplay" aria-label="تشغيل الصفحة">'+IC.play+'</button>'
+      +'<button class="qbi qbnext" aria-label="السورة التالية">'+IC.next+'</button>';
+    ctl.appendChild(bar);
+    bar.querySelector('.qbplay').onclick=function(){var p=document.getElementById('ppl');if(p)p.click()};
+    bar.querySelector('.qbprev').onclick=function(){var b=document.getElementById('ps');if(b)b.click()};
+    bar.querySelector('.qbnext').onclick=function(){var b=document.getElementById('ns');if(b)b.click()};
   }
-  pb.onclick=function(){ppl.click();setTimeout(function(){pb.textContent=(ppl.textContent||'').trim()||'\u25B6'},60)};
-  pb.textContent=(ppl.textContent||'').trim()||'\u25B6';
+  const r1=ctl.querySelector('.r1');
+  if(r1)r1.querySelectorAll('.qbb').forEach(function(e){e.remove()});
 }
 const hx=document.getElementById('hx');
-if(hx)new MutationObserver(wire).observe(hx,{childList:true,subtree:true});
-addEventListener('hashchange',function(){setTimeout(wire,50)});
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(wire,300)});else setTimeout(wire,300);
+if(hx)new MutationObserver(build).observe(hx,{childList:true,subtree:true});
+addEventListener('hashchange',function(){setTimeout(build,60)});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(build,300)});else setTimeout(build,300);
 })();
 
 // ---- MASAQ: تصريف / إعراب ----
