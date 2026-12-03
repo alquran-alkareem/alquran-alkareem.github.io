@@ -229,7 +229,7 @@ function bind(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
 })();
 
-// ---- mushaf: bar 2 with five items (prev surah, search, index emblem, play, next surah) ----
+// ---- mushaf: bar 2 (prev surah, search, index emblem with page label, play, next surah) ----
 (function(){
 const IC={
  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.2"/><path d="M15.3 15.3l5.1 5.1"/><path d="M8.3 11.7a2.6 2.6 0 0 1 2.6-2.6"/></svg>',
@@ -240,49 +240,54 @@ const IC={
 };
 function css(){if(document.getElementById('qbarcss'))return;var st=document.createElement('style');st.id='qbarcss';st.textContent=
 '.ctl{flex-direction:column!important}'
-+'.ctl .r1{order:1!important;height:20px!important;font-size:11px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0 4px!important;color:var(--fg)!important;opacity:.72}'
-+'.ctl .r1 a,.ctl .r1 button{color:var(--ac)!important;background:none!important;border:0!important;font-size:11px!important;height:20px!important;padding:0 2px!important}'
-+'#lb{color:var(--fg)!important;opacity:.8!important}'
-+'.ctl .r2{order:2!important}.ctl .r2 input{accent-color:#6B4A2F}'
++'.ctl .r1{display:none!important}'
 +'.ctl .r2{order:2!important;background:#3F5145!important;border-radius:16px!important;padding:4px 8px!important}'
 +'body.dark .ctl .r2{background:#465A4E!important}'
 +'.ctl .r2 button{color:#F3EAD9!important;background:none!important;border:0!important}'
-+'body.dark .ctl .r2 button{color:#F3EAD9!important}'
 +'.ctl .r2 input{-webkit-appearance:none;appearance:none;background:transparent!important}'
 +'.ctl .r2 input::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:rgba(255,255,255,.34)}'
 +'body.dark .ctl .r2 input::-webkit-slider-runnable-track{background:rgba(255,255,255,.26)}'
 +'.ctl .r2 input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-6px;border-radius:50%;background:#E7D9B8;border:2px solid #3F5145}'
-+'body.dark .ctl .r2 input::-webkit-slider-thumb{background:#E7D9B8;border-color:#465A4E}'
-+'.qbar{order:3!important;display:flex;align-items:center;justify-content:space-between;background:#3F5145;border-radius:20px;padding:4px 6px;margin-top:6px}'
++'body.dark .ctl .r2 input::-webkit-slider-thumb{border-color:#465A4E}'
++'.qbar{order:3!important;display:flex;align-items:stretch;justify-content:space-between;background:#3F5145;border-radius:20px;padding:4px 6px;margin-top:6px}'
 +'body.dark .qbar{background:#465A4E}'
-+'.qbar .qbi{flex:1;height:50px;display:grid;place-items:center;background:none;border:0;border-radius:14px;color:#F3EAD9;padding:0;text-decoration:none;-webkit-tap-highlight-color:transparent}'
-+'body.dark .qbar .qbi{color:#F3EAD9}'
-+'.qbar .qbi:active{background:rgba(127,127,127,.18)}'
-+'.qbar .qbi svg{width:26px;height:26px}'
-+'.qbar .qbc{flex:1.5}'
-+'.qbar .qbc svg{width:40px;height:40px}'
-+'.qbar .qbprev,.qbar .qbnext{flex:.8}'
-+'.qbar .qbprev svg,.qbar .qbnext svg{width:22px;height:22px;opacity:.85}';(document.body||document.head).appendChild(st)}
++'.qbar .qbi{flex:1;min-width:0;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:none;border:0;border-radius:14px;color:#F3EAD9;padding:0;text-decoration:none;-webkit-tap-highlight-color:transparent}'
++'.qbar .qbi:active{background:rgba(255,255,255,.14)}'
++'.qbar .qbi svg{width:24px;height:24px;flex:none}'
++'.qbar .nm{font-size:10.5px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.96;font-family:var(--q)}'
++'.qbar .qbprev,.qbar .qbnext{flex:1.15}'
++'.qbar .qbprev svg,.qbar .qbnext svg{width:20px;height:20px;opacity:.9}'
++'.qbar .qbc{flex:1.35;gap:0}'
++'.qbar .qbc svg{width:34px;height:34px}'
++'.qbar .qpage{font-size:10.5px;line-height:1.1;opacity:.96;font-family:var(--q);white-space:nowrap}';
+(document.body||document.head).appendChild(st)}
+function clean(t){return (t||'').replace(/[\u2039\u203a\u25c0\u25b6<>]/g,'').replace(/\s+/g,' ').trim()}
 function build(){
   const ctl=document.querySelector('.ctl');if(!ctl)return;css();
   let bar=ctl.querySelector('.qbar');
   if(!bar){
     bar=document.createElement('div');bar.className='qbar';
-    bar.innerHTML='<button class="qbi qbprev" aria-label="السورة السابقة">'+IC.prev+'</button>'
+    bar.innerHTML='<button class="qbi qbprev" aria-label="السورة السابقة">'+IC.prev+'<span class="nm"></span></button>'
       +'<a class="qbi" href="#/search" aria-label="بحث">'+IC.search+'</a>'
-      +'<a class="qbi qbc" href="#/surahs" aria-label="الفهرس">'+IC.emblem+'</a>'
+      +'<a class="qbi qbc" href="#/surahs" aria-label="الفهرس"><span class="qpage"></span>'+IC.emblem+'</a>'
       +'<button class="qbi qbplay" aria-label="تشغيل الصفحة">'+IC.play+'</button>'
-      +'<button class="qbi qbnext" aria-label="السورة التالية">'+IC.next+'</button>';
+      +'<button class="qbi qbnext" aria-label="السورة التالية">'+IC.next+'<span class="nm"></span></button>';
     ctl.appendChild(bar);
     bar.querySelector('.qbplay').onclick=function(){var p=document.getElementById('ppl');if(p)p.click()};
     bar.querySelector('.qbprev').onclick=function(){var b=document.getElementById('ps');if(b)b.click()};
     bar.querySelector('.qbnext').onclick=function(){var b=document.getElementById('ns');if(b)b.click()};
   }
-  const r1=ctl.querySelector('.r1');
-  if(r1)r1.querySelectorAll('.qbb').forEach(function(e){e.remove()});
+  sync(bar);
+}
+function sync(bar){
+  const ps=document.getElementById('ps'),ns=document.getElementById('ns'),lb=document.getElementById('lb');
+  const pv=bar.querySelector('.qbprev .nm'),nx=bar.querySelector('.qbnext .nm'),pg=bar.querySelector('.qpage');
+  if(pv&&ps){const t=clean(ps.textContent);if(pv.textContent!==t)pv.textContent=t}
+  if(nx&&ns){const t=clean(ns.textContent);if(nx.textContent!==t)nx.textContent=t}
+  if(pg&&lb){const t=(lb.textContent||'').trim();if(pg.textContent!==t)pg.textContent=t}
 }
 const hx=document.getElementById('hx');
-if(hx)new MutationObserver(build).observe(hx,{childList:true,subtree:true});
+if(hx)new MutationObserver(function(){const c=document.querySelector('.ctl');const b=c&&c.querySelector('.qbar');if(b)sync(b);else build()}).observe(hx,{childList:true,subtree:true,characterData:true});
 addEventListener('hashchange',function(){setTimeout(build,60)});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(build,300)});else setTimeout(build,300);
 })();
