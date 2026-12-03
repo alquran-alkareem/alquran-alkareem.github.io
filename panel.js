@@ -386,3 +386,5 @@ navigator.serviceWorker.addEventListener('message',function(e){
 if(document.readyState==='complete')idle(run);else addEventListener('load',function(){idle(run)});
 })();
 })();
+
+;(function(){try{var st=document.createElement('style');st.textContent='.pgbody{padding-left:max(4px,env(safe-area-inset-left))!important;padding-right:max(4px,env(safe-area-inset-right))!important}';document.head.appendChild(st)}catch(e){}})();
