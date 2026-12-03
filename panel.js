@@ -4,9 +4,9 @@ const N=window.N||(n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]));
 const TABS=[['m','المعنى'],['s','التصريف'],['i','الإعراب'],['q','القراءات']];
 const SRC={
  m:'المعنى: التفسير الميسر، مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم QuranEnc.com.',
- s:'التصريف: لا يوجد مصدر صرفي مرخّص جاهز بعد.',
- i:'الإعراب: لا يوجد مصدر إعرابي مرخّص جاهز بعد.',
- q:'القراءات: لم يتوفر لها مصدر علمي مرخّص بعد.'
+ s:'التصريف: MASAQ (Mendeley Data, v5) برخصة CC BY 3.0 — أكواد المصدر بالإنجليزية، والتعريب للحركة والإعراب فقط. تحليل بحثي قد يحتوي أخطاء.',
+ i:'الإعراب: MASAQ (Mendeley Data, v5) برخصة CC BY 3.0 — أكواد المصدر بالإنجليزية، والتعريب للحركة والإعراب فقط. تحليل بحثي قد يحتوي أخطاء.',
+ q:'القراءات: الموسوعة القرآنية Quranpedia.net (إصدار 2026-12-01)، مصدر بحثي، والنص كما ورد فيه دون تعديل.'
 };
 const NA='غير متاح حاليًا: لا يوجد مصدر موثوق مرخّص جاهز لهذا القسم، ولن نعرض نصًا غير موثّق.';
 function starPts(cx,cy,ro,ri,n){const p=[];for(let i=0;i<2*n;i++){const r=i%2?ri:ro,t=Math.PI*i/n-Math.PI/2;p.push((cx+r*Math.cos(t)).toFixed(1)+','+(cy+r*Math.sin(t)).toFixed(1))}return p.join(' ')}
@@ -47,6 +47,40 @@ st.textContent=`
 .qpside button.on{background:var(--ac);border-color:var(--ac);color:var(--card)}
 .qpside svg{width:22px;height:22px}
 .qpf{flex:none;font-size:10px;line-height:1.55;color:var(--mut);text-align:center;padding:2px 4px 2px;max-height:52px;overflow:auto}
+`;
+st.textContent+=`
+.qr{border-bottom:1px solid var(--bd);padding:6px 2px}
+.qr:last-child{border-bottom:0}
+.qr .rwh{font-family:var(--q);font-size:19px;color:var(--gold)}
+.qr .rd{font-size:14.5px;line-height:1.85;margin-top:2px}
+.qr .rr{font-size:11.5px;color:var(--mut);margin-top:2px}
+`;
+st.textContent+=`
+.qpwarn{background:rgba(255,170,0,.14);border:1px solid rgba(255,170,0,.45);color:var(--fg);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.6;margin-bottom:8px}
+.qw{display:flex;align-items:baseline;gap:8px;padding:5px 2px;border-bottom:1px solid var(--bd);font-size:14px}
+.qw:last-child{border-bottom:0}
+.qw .w{font-family:var(--q);font-size:19px;min-width:90px;color:var(--fg)}
+.qw .c{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--ac);direction:ltr;text-align:left;flex:1;word-break:break-word}
+.qw .k{font-size:12px;color:var(--mut);white-space:nowrap}
+`;
+st.textContent+=`
+/* ---- mushaf bottom bars ---- */
+body.bookmode #hx #ppl,body.bookmode #hx a[href="#/search"]{display:none!important}
+body.bookmode .ctl{background:none!important;border:0!important;box-shadow:none!important;display:flex!important;flex-direction:column-reverse;gap:8px;padding:6px 10px calc(8px + env(safe-area-inset-bottom))!important}
+body.bookmode .ctl .r1,body.bookmode .ctl .r2{background:var(--ac);border:0;border-radius:999px;display:flex;align-items:center;gap:8px;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.28);height:auto!important}
+body.bookmode .ctl .r1{color:var(--card);font-size:13px}
+body.bookmode .ctl .r1 #lb{flex:1;text-align:center;color:var(--card);font-size:13px;opacity:.95}
+body.bookmode .ctl .r1 .sj{max-width:32%;color:var(--card);background:none;border:0;font-size:13px;padding:2px 4px;opacity:.95}
+body.bookmode .ctl .r2 button{width:34px;height:34px;border-radius:50%;background:none;border:0;color:var(--card);font-size:20px;padding:0;flex:none}
+body.bookmode .ctl .r2 input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:26px;background:none;border:0}
+body.bookmode .ctl .r2 input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:999px;background:var(--paper)}
+body.bookmode .ctl .r2 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-6px;border-radius:50%;background:var(--paper);border:2px solid var(--ac);box-shadow:0 2px 6px rgba(0,0,0,.28)}
+body.bookmode .ctl .r2 input[type=range]::-moz-range-track{height:14px;border-radius:999px;background:var(--paper)}
+body.bookmode .ctl .r2 input[type=range]::-moz-range-thumb{width:22px;height:22px;border:2px solid var(--ac);border-radius:50%;background:var(--paper)}
+body.bookmode .ctl .r2 input[type=range]::-moz-range-progress{background:var(--paper);border-radius:999px;height:14px}
+.qbb{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:var(--card);font-size:19px;padding:0;display:grid;place-items:center;text-decoration:none;flex:none}
+.qbb:active{background:rgba(0,0,0,.12)}
+.qbb svg{display:block}
 `;
 document.head.appendChild(st);
 let ov=null,cur=null;
@@ -163,12 +197,23 @@ function bind(){
     let reg=null;
     try{reg=await navigator.serviceWorker.getRegistration()}catch(e){}
     if(!reg){location.reload();return}
+    let curV=null,netV=null;
+    try{const ks=await caches.keys();const k=ks.find(x=>/^quran-v/.test(x));curV=k?k.slice(6):null}catch(e){}
+    try{const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const V='([^']+)'/);netV=m?m[1]:null}catch(e){}
+    if(curV&&netV&&curV===netV){done('\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');return}
     let err=null;
-    for(let i=0;i<2;i++){
-      try{await reg.update();err=null;break}catch(e){err=e;await new Promise(r=>setTimeout(r,900))}
+    for(let i=0;i<3;i++){
+      try{await reg.update();err=null}catch(e){err=e}
+      if(reg.waiting||reg.installing)break;
+      await new Promise(r=>setTimeout(r,900));
     }
     let w=reg.waiting||reg.installing;
-    if(!w){done(err?'\u062A\u0639\u0630\u0631 \u0627\u0644\u062A\u062D\u0642\u0642 \u0627\u0644\u0622\u0646\u060C \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0644\u062D\u0638\u0627\u062A':'\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');return}
+    if(!w){
+      if(netV&&curV&&netV===curV)done('\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');
+      else if(netV&&curV&&netV!==curV)done('\u064A\u0648\u062C\u062F \u0625\u0635\u062F\u0627\u0631 \u062C\u062F\u064A\u062F \u0644\u0645 \u064A\u062A\u0645 \u062A\u0646\u0634\u064A\u0637\u0647 \u0628\u0639\u062F\u060C \u0623\u063A\u0644\u0642 \u0627\u0644\u0635\u0641\u062D\u0629 \u0648\u0627\u0641\u062A\u062D\u0647\u0627');
+      else done(err?'\u062A\u0639\u0630\u0631 \u0627\u0644\u062A\u062D\u0642\u0642 \u0627\u0644\u0622\u0646\u060C \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0644\u062D\u0638\u0627\u062A':'\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');
+      return}
+    if(curV&&netV&&curV===netV){/* equal versions but a worker waits: activate it anyway */}
     if(!navigator.serviceWorker.controller&&w.state!=='installed'){done('\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');return}
     const st=await new Promise(res=>{
       if(w.state==='installed'||w.state==='activated'||w.state==='redundant')return res(w.state);
@@ -182,5 +227,80 @@ function bind(){
   };
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
+})();
+
+// ---- mushaf: bottom bar wiring (play + search live in the bottom bar) ----
+(function(){
+function wire(){
+  const ctl=document.querySelector('.ctl');if(!ctl)return;
+  const r1=ctl.querySelector('.r1'),ppl=document.getElementById('ppl');
+  if(!r1||!ppl)return;
+  let pb=r1.querySelector('.qbb[data-k=play]'),sb=r1.querySelector('.qbb[data-k=search]');
+  if(!pb){
+    pb=document.createElement('button');pb.className='qbb';pb.dataset.k='play';pb.setAttribute('aria-label','\u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0635\u0641\u062D\u0629');pb.textContent='\u25B6';
+    sb=document.createElement('a');sb.className='qbb';sb.dataset.k='search';sb.href='#/search';sb.setAttribute('aria-label','\u0628\u062D\u062B');sb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.6 4.6"/></svg>';
+    r1.append(pb,sb);
+    new MutationObserver(function(){pb.textContent=(ppl.textContent||'').trim()||'\u25B6'}).observe(ppl,{childList:true,characterData:true,subtree:true});
+  }
+  pb.onclick=function(){ppl.click();setTimeout(function(){pb.textContent=(ppl.textContent||'').trim()||'\u25B6'},60)};
+  pb.textContent=(ppl.textContent||'').trim()||'\u25B6';
+}
+const hx=document.getElementById('hx');
+if(hx)new MutationObserver(wire).observe(hx,{childList:true,subtree:true});
+addEventListener('hashchange',function(){setTimeout(wire,50)});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(wire,300)});else setTimeout(wire,300);
+})();
+
+// ---- MASAQ: تصريف / إعراب ----
+(function(){
+const CH=[[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,9],[10,11],[12,15],[16,17],[18,20],[21,23],[24,26],[27,29],[30,34],[35,39],[40,44],[45,54],[55,67],[68,98],[99,114]];
+const CASE={ACCUSATIVE:'منصوب',GENITIVE:'مجرور',INVARIABLE:'مبني',JUSSIVE:'مجزوم',NOMINATIVE:'مرفوع'};
+const MARK={ALIF:'ألف',DEL_NUN:'حذف النون',DEL_VOWEL:'حذف الحركة',DHAMMA:'ضمة',FATHA:'فتحة',FATHA_DIPTOTE:'فتحة (ممنوع من الصرف)',IMP_DHAMMA:'ضمة مقدرة',IMP_FATHA:'فتحة مقدرة',IMP_KASRA:'كسرة مقدرة',KASRA:'كسرة',NUN:'نون',SUKUN:'سكون',WAW:'واو',YAA:'ياء'};
+function chunkOf(s){for(let i=0;i<CH.length;i++)if(s>=CH[i][0]&&s<=CH[i][1])return i+1;return 1}
+function loadJS(src){return new Promise(function(res){const sc=document.createElement('script');sc.src=src;sc.onload=function(){res(true)};sc.onerror=function(){res(false)};document.head.appendChild(sc)})}
+let dP=null;
+function loadD(){return dP||(dP=loadJS('mas0.js').then(function(ok){return ok&&window.MSQD?window.MSQD:null}))}
+function loadMSQ(s){return new Promise(function(res){window.MSQ=window.MSQ||{};if(window.MSQ[s])return res(true);loadJS('mas'+chunkOf(s)+'.js').then(res)})}
+function render(kind,b,s,a){
+  b.innerHTML='<div class="na">جارٍ التحميل…</div>';
+  Promise.all([loadD(),loadMSQ(s)]).then(function(r){
+    const D=r[0],rows=D&&window.MSQ&&window.MSQ[s]&&window.MSQ[s][s+':'+a];
+    if(!rows){b.innerHTML='<div class="na">لا توجد بيانات لهذه الآية في المصدر.</div>';return}
+    const warn='<div class="qwarn">تحليل بحثي قد يحتوي أخطاء. الأكواد كما وردت في المصدر بالإنجليزية، والتعريب للحركة والإعراب فقط.</div>';
+    b.innerHTML=warn+rows.map(function(w){
+      const codes=(w[kind==='s'?1:2]||[]).map(function(i){return (kind==='s'?D.t:D.r)[i]||''}).filter(Boolean).join(' ');
+      const cs=CASE[D.c[w[3]]]||'',mk=MARK[D.m[w[4]]]||'';
+      const k=(cs||mk)?(cs+(mk&&cs?' · ':'')+mk):'';
+      return '<div class="qw"><span class="w">'+esc(w[0]||'')+'</span><span class="c">'+(esc(codes)||'—')+'</span><span class="k">'+k+'</span></div>';
+    }).join('');
+  });
+}
+window.QPX=window.QPX||{};
+window.QPX['s']=function(b,s,a){render('s',b,s,a)};
+window.QPX['i']=function(b,s,a){render('i',b,s,a)};
+window.QPX['q']=function(b){b.innerHTML='<div class="na">جارٍ تجهيز بيانات القراءات من المصدر المعتمد، وستظهر في التحديث القادم.</div>'};
+})();
+
+// ---- offline: background precache of tab data (after idle, never blocks) ----
+(function(){
+if(!('serviceWorker' in navigator))return;
+let el=null;
+function bar(txt){
+  if(!txt){if(el){el.remove();el=null}return}
+  if(!el){el=document.createElement('div');el.id='pcu';
+    el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:60;background:var(--card);color:var(--mut);border:1px solid var(--bd);border-radius:999px;padding:3px 10px;font-size:11px;pointer-events:none;opacity:.9';
+    document.body.appendChild(el)}
+  el.textContent=txt;
+}
+function idle(f){if(window.requestIdleCallback)requestIdleCallback(f,{timeout:8000});else setTimeout(f,3000)}
+function run(){
+  navigator.serviceWorker.ready.then(function(r){const w=r.active;if(w){bar('تحميل بيانات التبويبات للعمل دون اتصال…');w.postMessage({type:'precache'})}});
+}
+navigator.serviceWorker.addEventListener('message',function(e){
+  const d=e.data||{};if(d.type!=='precache')return;
+  if(d.total&&d.done>=d.total){bar('');return}
+  bar('تحميل بيانات التبويبات للعمل دون اتصال '+Math.round(d.done*100/(d.total||1))+'٪');
+});
+if(document.readyState==='complete')idle(run);else addEventListener('load',function(){idle(run)});
 })();
 })();
