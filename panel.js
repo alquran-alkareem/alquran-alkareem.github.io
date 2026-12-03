@@ -6,7 +6,7 @@ const SRC={
  m:'المعنى: التفسير الميسر، مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم QuranEnc.com.',
  s:'التصريف: MASAQ (Mendeley Data, v5) برخصة CC BY 3.0 — أكواد المصدر بالإنجليزية، والتعريب للحركة والإعراب فقط. تحليل بحثي قد يحتوي أخطاء.',
  i:'الإعراب: MASAQ (Mendeley Data, v5) برخصة CC BY 3.0 — أكواد المصدر بالإنجليزية، والتعريب للحركة والإعراب فقط. تحليل بحثي قد يحتوي أخطاء.',
- q:'القراءات: لم يتوفر لها مصدر علمي مرخّص بعد.'
+ q:'القراءات: الموسوعة القرآنية Quranpedia.net (إصدار 2026-12-01)، مصدر بحثي، والنص كما ورد فيه دون تعديل.'
 };
 const NA='غير متاح حاليًا: لا يوجد مصدر موثوق مرخّص جاهز لهذا القسم، ولن نعرض نصًا غير موثّق.';
 function starPts(cx,cy,ro,ri,n){const p=[];for(let i=0;i<2*n;i++){const r=i%2?ri:ro,t=Math.PI*i/n-Math.PI/2;p.push((cx+r*Math.cos(t)).toFixed(1)+','+(cy+r*Math.sin(t)).toFixed(1))}return p.join(' ')}
@@ -47,6 +47,13 @@ st.textContent=`
 .qpside button.on{background:var(--ac);border-color:var(--ac);color:var(--card)}
 .qpside svg{width:22px;height:22px}
 .qpf{flex:none;font-size:10px;line-height:1.55;color:var(--mut);text-align:center;padding:2px 4px 2px;max-height:52px;overflow:auto}
+`;
+st.textContent+=`
+.qr{border-bottom:1px solid var(--bd);padding:6px 2px}
+.qr:last-child{border-bottom:0}
+.qr .rwh{font-family:var(--q);font-size:19px;color:var(--gold)}
+.qr .rd{font-size:14.5px;line-height:1.85;margin-top:2px}
+.qr .rr{font-size:11.5px;color:var(--mut);margin-top:2px}
 `;
 st.textContent+=`
 .qpwarn{background:rgba(255,170,0,.14);border:1px solid rgba(255,170,0,.45);color:var(--fg);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.6;margin-bottom:8px}
@@ -190,12 +197,23 @@ function bind(){
     let reg=null;
     try{reg=await navigator.serviceWorker.getRegistration()}catch(e){}
     if(!reg){location.reload();return}
+    let curV=null,netV=null;
+    try{const ks=await caches.keys();const k=ks.find(x=>/^quran-v/.test(x));curV=k?k.slice(6):null}catch(e){}
+    try{const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const V='([^']+)'/);netV=m?m[1]:null}catch(e){}
+    if(curV&&netV&&curV===netV){done('\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');return}
     let err=null;
-    for(let i=0;i<2;i++){
-      try{await reg.update();err=null;break}catch(e){err=e;await new Promise(r=>setTimeout(r,900))}
+    for(let i=0;i<3;i++){
+      try{await reg.update();err=null}catch(e){err=e}
+      if(reg.waiting||reg.installing)break;
+      await new Promise(r=>setTimeout(r,900));
     }
     let w=reg.waiting||reg.installing;
-    if(!w){done(err?'\u062A\u0639\u0630\u0631 \u0627\u0644\u062A\u062D\u0642\u0642 \u0627\u0644\u0622\u0646\u060C \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0644\u062D\u0638\u0627\u062A':'\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');return}
+    if(!w){
+      if(netV&&curV&&netV===curV)done('\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');
+      else if(netV&&curV&&netV!==curV)done('\u064A\u0648\u062C\u062F \u0625\u0635\u062F\u0627\u0631 \u062C\u062F\u064A\u062F \u0644\u0645 \u064A\u062A\u0645 \u062A\u0646\u0634\u064A\u0637\u0647 \u0628\u0639\u062F\u060C \u0623\u063A\u0644\u0642 \u0627\u0644\u0635\u0641\u062D\u0629 \u0648\u0627\u0641\u062A\u062D\u0647\u0627');
+      else done(err?'\u062A\u0639\u0630\u0631 \u0627\u0644\u062A\u062D\u0642\u0642 \u0627\u0644\u0622\u0646\u060C \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0644\u062D\u0638\u0627\u062A':'\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');
+      return}
+    if(curV&&netV&&curV===netV){/* equal versions but a worker waits: activate it anyway */}
     if(!navigator.serviceWorker.controller&&w.state!=='installed'){done('\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');return}
     const st=await new Promise(res=>{
       if(w.state==='installed'||w.state==='activated'||w.state==='redundant')return res(w.state);
@@ -258,5 +276,34 @@ function render(kind,b,s,a){
 window.QPX=window.QPX||{};
 window.QPX['s']=function(b,s,a){render('s',b,s,a)};
 window.QPX['i']=function(b,s,a){render('i',b,s,a)};
+window.QPX['q']=function(b,s,a){
+  b.innerHTML='<div class="na">جارٍ التحميل…</div>';
+  var to=setTimeout(function(){b.innerHTML='<div class="na">غير متاح حاليًا (تأخر الاتصال بالمصدر).</div>'},15000);
+  fetch('https://api.quranpedia.net/v1/ayah/'+s+'/'+a+'/qiraat')
+   .then(function(r){return r.ok?r.json():Promise.reject()})
+   .then(function(d){
+     clearTimeout(to);
+     if(!Array.isArray(d)||!d.length){b.innerHTML='<div class="na">غير متاح لهذه الآية: لا يوجد نص قراءات في المصدر.</div>';return}
+     var h='<div class="qwarn">مصدر بحثي: نص القراءات كما ورد في الموسوعة القرآنية، دون تعديل منا.</div>';
+     d.forEach(function(w){
+       var qs=(w.qiraat||[]);
+       if(!qs.length)return;
+       h+='<div class="qr"><div class="rwh">'+esc(w.ayah_word||'')+'</div>';
+       qs.forEach(function(q){
+         var rd=(q.rewayat||[]).map(function(r){
+           var qa=r.rawi&&r.rawi.qiraa?(r.rawi.qiraa.short_name||''):'';
+           var rw=r.rawi?(r.rawi.name||''):'';
+           return [qa,rw].filter(Boolean).join(' / ');
+         }).filter(Boolean);
+         if(q.qiraa_text)h+='<div class="rd">'+esc(q.qiraa_text)+'</div>';
+         if(rd.length)h+='<div class="rr">'+esc(rd.join('، '))+'</div>';
+       });
+       h+='</div>';
+     });
+     b.innerHTML=h;
+   })
+   .catch(function(){clearTimeout(to);b.innerHTML='<div class="na">غير متاح حاليًا (تعذر الاتصال بالمصدر).</div>'});
+};
+
 })();
 })();
