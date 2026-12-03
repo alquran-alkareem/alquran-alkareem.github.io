@@ -31,8 +31,8 @@ st.textContent=`
 .qph .qbd{width:38px;height:38px;flex:none;position:relative;display:grid;place-items:center}
 .qph .qbd svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
 .qph .qbd i{position:relative;font-style:normal;font-size:13px;font-weight:700;line-height:1}
-.qpa{position:relative;flex:none;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 14px 10px}
-.qpa .t{font-family:var(--q);font-size:24px;line-height:2.05;text-align:right;max-height:32vh;overflow:auto;scrollbar-width:thin;padding:6px 2px 4px}
+.qpa{position:relative;flex:none;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 14px 10px;max-height:40vh;overflow:auto}
+.qpa .t{font-family:var(--q);font-size:24px;line-height:2.05;text-align:right;padding:6px 2px 4px}
 .qpa .n{display:block;margin-top:6px;text-align:left;font-size:12px;color:var(--gold)}
 .qpmid{display:flex;gap:8px;flex:1 1 auto;min-height:0;align-items:stretch}
 .qpmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
