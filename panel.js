@@ -280,6 +280,7 @@ function build(){
     bar.innerHTML='<button class="qbi qbprev" aria-label="السورة السابقة">'+IC.prev+'<span class="nm"></span></button>'
       +'<a class="qbi" href="#/search" aria-label="بحث">'+IC.search+'</a>'
       +'<a class="qbi qbc" href="#/surahs" aria-label="الفهرس"><span class="qpage"></span>'+IC.emblem+'</a>'
+      +'<button class="qbi qbfs" data-fs aria-label="ملء الشاشة">'+IC.fs+'</button>'
       +'<button class="qbi qbplay" aria-label="تشغيل الصفحة">'+IC.play+'</button>'
       +'<button class="qbi qbnext" aria-label="السورة التالية">'+IC.next+'<span class="nm"></span></button>';
     ctl.appendChild(bar);
