@@ -370,7 +370,7 @@ window.QPX['q']=function(b,s,a){
 if(!('serviceWorker' in navigator))return;
 let el=null;
 function bar(txt){
-  if(!txt){if(el){el.remove();el=null}return}
+  if(!txt||1){if(el){el.remove();el=null}return}
   if(!el){el=document.createElement('div');el.id='pcu';
     el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:60;background:var(--card);color:var(--mut);border:1px solid var(--bd);border-radius:999px;padding:3px 10px;font-size:11px;pointer-events:none;opacity:.9';
     document.body.appendChild(el)}
