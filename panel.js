@@ -245,7 +245,8 @@ const IC={
  play:'<svg viewBox="0 0 24 24"><path d="M9.1 6.5c0-1 1.1-1.5 1.9-1l7.2 5.2c.7.5.7 1.5 0 2L11 17.9c-.8.5-1.9 0-1.9-1z" fill="currentColor"/><path d="M20.9 9.3a4.7 4.7 0 0 1 0 5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
  emblem:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M24 3.6l5.1 5.1h7.2v7.2l5.1 5.1-5.1 5.1v7.2h-7.2L24 44.4l-5.1-5.1h-7.2v-7.2L6.6 27l5.1-5.1V14.7h7.2z"/><path d="M16.2 19.9c2.6-1.2 5.4-1.2 7.8.7 2.4-1.9 5.2-1.9 7.8-.7v9.1c-2.6-1.2-5.4-1.2-7.8.7-2.4-1.9-5.2-1.9-7.8-.7z"/><path d="M24 20.6v9.1"/></svg>',
  prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 5.8L15.8 12l-6.2 6.2"/></svg>',
- next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 5.8L8.2 12l6.2 6.2"/></svg>'
+ next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 5.8L8.2 12l6.2 6.2"/></svg>',
+ fs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="fs-out" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><path class="fs-in" d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg>'
 };
 function css(){if(document.getElementById('qbarcss'))return;var st=document.createElement('style');st.id='qbarcss';st.textContent=
 '.ctl{flex-direction:column!important}'
@@ -280,7 +281,8 @@ function build(){
       +'<a class="qbi" href="#/search" aria-label="بحث">'+IC.search+'</a>'
       +'<a class="qbi qbc" href="#/surahs" aria-label="الفهرس"><span class="qpage"></span>'+IC.emblem+'</a>'
       +'<button class="qbi qbplay" aria-label="تشغيل الصفحة">'+IC.play+'</button>'
-      +'<button class="qbi qbnext" aria-label="السورة التالية">'+IC.next+'<span class="nm"></span></button>';
+      +'<button class="qbi qbnext" aria-label="السورة التالية">'+IC.next+'<span class="nm"></span></button>'
+      +'<button class="qbi qbfs" data-fs aria-label="ملء الشاشة">'+IC.fs+'</button>';
     ctl.appendChild(bar);
     bar.querySelector('.qbplay').onclick=function(){var p=document.getElementById('ppl');if(p)p.click()};
     bar.querySelector('.qbprev').onclick=function(){var b=document.getElementById('ps');if(b)b.click()};
