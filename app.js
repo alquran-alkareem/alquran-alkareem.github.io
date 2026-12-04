@@ -339,5 +339,50 @@ function adList(id){
   $('#dmd').onclick=()=>{close();const m=$('#md');if(m)m.click();else{S.mode=S.mode==='book'?'ayah':'book';saveS();route()}};
   addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 })();
-addEventListener('hashchange',()=>{stop();route()});
+
+// ===== back button: shown on every screen except home =====
+const bkEl=$('#hbk');
+const bkHome=h=>!h||h==='#'||h==='#/';
+const bkH=[location.hash||'#/'];let bkI=0;
+function bkUpd(){if(bkEl)bkEl.classList.toggle('show',!bkHome(location.hash))}
+function bkTrack(){
+  const h=location.hash||'#/';
+  if(h===bkH[bkI]){bkUpd();return}
+  if(bkI>0&&h===bkH[bkI-1])bkI--;
+  else if(bkH[bkI+1]===h)bkI++;
+  else{bkH.length=bkI+1;bkH.push(h);bkI++;if(bkH.length>100){bkH.shift();bkI--}}
+  bkUpd();
+}
+if(bkEl)bkEl.addEventListener('click',()=>{
+  const h=location.hash||'#/';
+  if(bkHome(h))return;
+  if(bkI>0){
+    history.back();
+    setTimeout(()=>{if((location.hash||'#/')===h&&bkI>0)history.back()},220);
+    return;
+  }
+  location.hash='#/';
+});
+bkUpd();
+// ===== fullscreen: hide the browser bar =====
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function fsPaint(){
+  const on=fsOn();document.body.classList.toggle('fson',on);
+  document.querySelectorAll('[data-fs]').forEach(function(b){b.setAttribute('aria-label',on?'خروج من ملء الشاشة':'ملء الشاشة')});
+}
+window.fsToggle=function(){
+  try{
+    if(fsOn()){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document);return}
+    const de=document.documentElement,r=de.requestFullscreen||de.webkitRequestFullscreen;
+    if(r){const p=r.call(de,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){toast('المتصفح رفض ملء الشاشة')});return}
+    toast('المتصفح مش بيدعم ملء الشاشة. ضيف الموقع للشاشة الرئيسية');
+  }catch(e){toast('المتصفح مش بيدعم ملء الشاشة')}
+};
+document.addEventListener('click',function(e){
+  const b=e.target.closest&&e.target.closest('[data-fs]');
+  if(!b)return;e.preventDefault();window.fsToggle();
+},true);
+['fullscreenchange','webkitfullscreenchange'].forEach(function(n){document.addEventListener(n,fsPaint)});
+fsPaint();
+addEventListener('hashchange',()=>{stop();bkTrack();route()});
 route();
