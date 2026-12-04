@@ -192,7 +192,7 @@ function bookView(P0,tgt,intro){
   const measureW=()=>{const f=[];for(let i=0;i<P;i+=8){const{R}=pageRows(i);for(let L=1;L<=15;L++)if(R[L].length>=4)f.push(lineW(R[L]))}f.sort((x,y)=>x-y);return f[Math.floor(f.length*.5)]||2200};
   const calcLayout=()=>{const aw=mb.clientWidth-(spread?20:0),ah=mb.clientHeight;
     if(!W100){W100=measureW()}
-    const hi=ah/15/1.5;gfs=Math.max(9,Math.min(100*aw*.98/W100,hi/1.15));gfs=Math.floor(gfs*2)/2;rowH=Math.min(ah/15,hi*1.5)};
+    const hi=ah/15/1.5;gfs=Math.max(9,Math.min(100*aw*.98/W100,hi/1.37));gfs=Math.floor(gfs*2)/2;rowH=Math.min(ah/15,hi*1.5)};
   const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-(spread?20:0);let h='';const skip={};
     let LM=15;if(i<2){LM=1;for(let L=1;L<=15;L++)if(R[L].length)LM=L}const rh=i<2?Math.min(rowH*1.35,gfs*3.2):rowH;
     for(let L=1;L<=LM;L++){const ws=R[L];let x='';const b=bn[L+1]||null;
@@ -204,7 +204,7 @@ function bookView(P0,tgt,intro){
       if(nb2&&nb2.r===2){h+=`<div class="ln bn" style="height:${rh}px">${bnr(nb2.s)}</div>`;continue}
       if(nb&&nb.r===2){if(L===1&&!ws.length){h+=`<div class="ln bn st" style="height:${rh}px">${bnr(nb.s)}<div class="bsm2">${BSM}</div></div>`;continue}h+=`<div class="ln bn" style="height:${rh}px"><div class="bsm2">${BSM}</div></div>`;continue}
       if(!ws.length){h+=`<div class="ln" style="height:${rh}px"></div>`;continue}
-      const lw=lineW(ws);const fl2=Math.max(gfs*.8,Math.min(gfs*1.18,100*aw*.985/lw));const short=lw*fl2/100<.86*aw;
+      const lw=lineW(ws);const fl2=Math.max(gfs*.85,Math.min(gfs,100*aw*.985/lw));const short=lw*fl2/100<.86*aw;
       for(const w of ws){const{s,a}=w;x+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${window.DT?DT(s,a,w.b0,w.e0):DM(Q[s-1].v[a-1].slice(w.b0,w.e0))}${w.last?`<span class="end">${N(a)}</span>`:''}</span>`}
       h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fl2.toFixed(2)}px">${x}</div>`}
     return h};
