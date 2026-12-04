@@ -127,7 +127,7 @@ function bm(){
 function settings(){
   setNav('set');head('الإعدادات','');
   const seg=(id,opts,cur)=>`<div class="seg" id="${id}">`+opts.map(([v,l])=>`<button data-v="${v}" class="${v==cur?'on':''}">${l}</button>`).join('')+'</div>';
-  app.innerHTML=`<div class="row"><span>حجم الخط</span><div class="seg"><button id="m">أ-</button><b id="fv">${N(S.fs)}</b><button id="p">أ+</button></div></div>
+  app.innerHTML=`<div class="row"><span>حجم الخط</span><div class="seg"><button id="m" style="padding:8px 20px;font-size:20px;min-height:44px;min-width:56px">أ-</button><b id="fv">${N(S.fs)}</b><button id="p" style="padding:8px 20px;font-size:20px;min-height:44px;min-width:56px">أ+</button></div></div>
   <div class="q" id="pv" style="font-size:${S.fs}px;text-align:center;margin:8px 0 14px">${BSM}</div>
   <div class="row"><span>المظهر</span>${seg('th',[['light','فاتح'],['sepia','ورقي'],['dark','ليلي']],S.theme)}</div>
   <div class="row"><span>طريقة العرض</span>${seg('md',[['book','مصحف (صفحات)'],['ayah','آية بآية']],S.mode)}</div>
@@ -178,7 +178,7 @@ function bookView(P0,tgt,intro){
   let spread,halfW,pageH,pfs,busy=false,sel=null,playK=null,fl=null,alive=true,mb=null,fsC=new Map();
   const firstS=i=>locate(PS[i])[0];
   const lastG=i=>(i+1<P?PS[i+1]:6236+1)-1;
-  let gfs=16,rowH=40,W100=0,cvx=null;
+  let gfs=16,rowH=40,W100=0,cvx=null;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
   const mw=t=>{if(!cvx){cvx=document.createElement('canvas').getContext('2d');cvx.font='100px '+getComputedStyle(mb).fontFamily}return cvx.measureText(t).width};
   const pageRows=i=>{const R=Array.from({length:16},()=>[]),bn={};let k=0;const ML=window.ML&&window.ML[i]||[];
     for(let g=PS[i],e=lastG(i);g<=e;g++,k++){const[s,a]=locate(g),t=Q[s-1].v[a-1],ml=ML[k]||'1';const re=/\S+/g;let m,j=0,L=1,first=true;
@@ -187,12 +187,12 @@ function bookView(P0,tgt,intro){
     return{R,bn}};
   let ffam='',spW=0;
   const lineW=ws=>{let n=0,e=0,t='';for(const x of ws){t+=(n?' ':'')+Q[x.s-1].v[x.a-1].slice(x.b0,x.e0);n++;if(x.last)e++}
-    if(!spW)spW=mw(' ');return mw(t)+e*125+Math.max(0,n-1)*Math.max(0,28-spW)};
-  try{const c=JSON.parse(localStorage.getItem('qw3')||'null');if(c&&c.k==='h2')W100=c.v}catch(e){}
-  const measureW=()=>{const f=[];for(let i=0;i<P;i+=8){const{R}=pageRows(i);for(let L=1;L<=15;L++)if(R[L].length>=4)f.push(lineW(R[L]))}f.sort((x,y)=>x-y);return f[Math.min(f.length-1,Math.floor(f.length*.97))]||2600};
+    if(!spW)spW=mw(' ');return mw(t)+e*125+Math.max(0,n-1)*Math.max(0,12-spW)};
+  try{const c=JSON.parse(localStorage.getItem('qw3')||'null');if(c&&c.k==='h4')W100=c.v}catch(e){}
+  const measureW=()=>{const f=[];for(let i=0;i<P;i+=8){const{R}=pageRows(i);for(let L=1;L<=15;L++)if(R[L].length>=4)f.push(lineW(R[L]))}f.sort((x,y)=>x-y);return f[Math.min(f.length-1,Math.floor(f.length*.95))]||2600};
   const calcLayout=()=>{const aw=mb.clientWidth-(spread?20:0)-2*(spread?14:12),ah=mb.clientHeight;
     if(!W100){W100=measureW()}
-    const hi=ah/15/1.5;gfs=Math.max(9,Math.min(100*aw*.98/W100,hi/1.15));gfs=Math.floor(gfs*2)/2;rowH=Math.min(ah/15,hi*1.5)};
+    const hi=ah/15/1.5;gfs=Math.max(9,Math.min(100*aw*.98/W100,hi/1.15));gfs=Math.max(9,Math.floor(gfs*bz()*2)/2);rowH=Math.min(ah/15,hi*1.5)};
   const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-(spread?20:0)-2*(spread?14:12);const padM=spread?14:12;let h='';const skip={};
     let LM=15;if(i<2){LM=1;for(let L=1;L<=15;L++)if(R[L].length)LM=L}const rh=i<2?Math.min(rowH*1.35,gfs*3.2):rowH;
     for(let L=1;L<=LM;L++){const ws=R[L];let x='';const b=bn[L+1]||null;
@@ -204,9 +204,9 @@ function bookView(P0,tgt,intro){
       if(nb2&&nb2.r===2){h+=`<div class="ln bn" style="height:${rh}px">${bnr(nb2.s)}</div>`;continue}
       if(nb&&nb.r===2){if(L===1&&!ws.length){h+=`<div class="ln bn st" style="height:${rh}px">${bnr(nb.s)}<div class="bsm2">${BSM}</div></div>`;continue}h+=`<div class="ln bn" style="height:${rh}px"><div class="bsm2">${BSM}</div></div>`;continue}
       if(!ws.length){h+=`<div class="ln" style="height:${rh}px"></div>`;continue}
-      const lw=lineW(ws);const fl2=gfs;const short=lw*fl2/100<.6*aw;
+      const lw=lineW(ws);const fl2=Math.max(gfs*.88,Math.min(gfs,100*aw*.995/lw));const short=lw*fl2/100<.6*aw;
       for(const w of ws){const{s,a}=w;x+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${window.DT?DT(s,a,w.b0,w.e0):DM(Q[s-1].v[a-1].slice(w.b0,w.e0))}${w.last?`<span class="end">${N(a)}</span>`:''}</span>`}
-      h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fl2.toFixed(2)}px;padding:0 ${padM}px">${x}</div>`}
+      h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fl2.toFixed(2)}px;padding:0 ${padM}px;${short?'':'gap:.12em'}">${x}</div>`}
     return h};
   const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"><div class="ph"><span>${jzTxt(i)}</span><span>${S0.n}</span></div>${body}<div class="pf">${N(i+1)}</div></div></div>`};
   const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
@@ -285,7 +285,7 @@ function bookView(P0,tgt,intro){
   let rt;const rs=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(busy)return;const c=cur();dims();v=viewOf(c);staticRender()},250)};
   addEventListener('resize',rs);
   addEventListener('hashchange',()=>{alive=false;if(BK.tok===tok)BK.alive=false;removeEventListener('keydown',key);removeEventListener('resize',rs)},{once:true});
-  let cached=!!W100;if(!cached&&document.fonts)document.fonts.load('100px UHafs','بِسۡمِ').then(()=>{if(alive&&!busy&&!fl){cvx=null;spW=0;W100=0;dims();try{localStorage.setItem('qw3',JSON.stringify({k:'h2',v:W100}))}catch(e){}staticRender()}});
+  let cached=!!W100;if(!cached&&document.fonts)document.fonts.load('100px UHafs','بِسۡمِ').then(()=>{if(alive&&!busy&&!fl){cvx=null;spW=0;W100=0;dims();try{localStorage.setItem('qw3',JSON.stringify({k:'h4',v:W100}))}catch(e){}staticRender()}});
   dims();v=viewOf(P0);
   if(tgt){sel=tgt;staticRender('.sel');setTimeout(()=>{if(sel===tgt){sel=null;if(!busy)staticRender()}},2500)}else staticRender();
   if(intro){const c=document.createElement('div');c.className='cover';const S0=Q[firstS(P0)-1];c.innerHTML=`<i></i><b>سورة ${S0.n}</b><small>${N(S0.v.length)} آية</small>`;st.append(c);setTimeout(()=>c.remove(),1400)}
@@ -325,12 +325,13 @@ function adList(id){
     const b=$('#dbk');
     if(document.body.classList.contains('bookmode')&&BK.alive){
       const cs=BK.curS(),pg=BK.cur()+1;const ns=BK.nextS();
-      b.innerHTML=`<div class="sec">التنقل في المصحف · سورة ${Q[cs-1].n} · صفحة ${N(pg)}</div><div class="two"><button id="dps" ${cs>1?'':'disabled'}>› ${cs>1?Q[cs-2].n:''}</button><button id="dns" ${ns?'':'disabled'}>${ns?Q[ns-1].n:''} ‹</button></div><div class="pj"><input class="inp" id="dpn" type="number" min="1" max="604" placeholder="رقم الصفحة (١-٦٠٤)"><button id="dpg">اذهب</button></div><input type="range" id="dsl" dir="rtl" min="0" max="603" value="${pg-1}" style="margin-top:10px"><div class="sec">الخط: <button id="dfm" style="padding:2px 10px">أ-</button> <button id="dfp" style="padding:2px 10px">أ+</button></div>`;
+      b.innerHTML=`<div class="sec">التنقل في المصحف · سورة ${Q[cs-1].n} · صفحة ${N(pg)}</div><div class="two"><button id="dps" ${cs>1?'':'disabled'}>› ${cs>1?Q[cs-2].n:''}</button><button id="dns" ${ns?'':'disabled'}>${ns?Q[ns-1].n:''} ‹</button></div><div class="pj"><input class="inp" id="dpn" type="number" min="1" max="604" placeholder="رقم الصفحة (١-٦٠٤)"><button id="dpg">اذهب</button></div><input type="range" id="dsl" dir="rtl" min="0" max="603" value="${pg-1}" style="margin-top:10px"><div class="sec">الخط: <button id="dfm" aria-label="تصغير الخط" style="padding:8px 20px;font-size:20px;min-height:44px;min-width:60px">أ-</button> <button id="dfp" aria-label="تكبير الخط" style="padding:8px 20px;font-size:20px;min-height:44px;min-width:60px">أ+</button></div>`;
       $('#dps').onclick=()=>{close();BK.goSurah(cs-1)};$('#dns').onclick=()=>{close();BK.goSurah(ns)};
       $('#dpg').onclick=()=>{const n=+$('#dpn').value;if(n>=1&&n<=604){close();BK.jump(n-1)}};
       $('#dsl').onchange=e=>{close();BK.jump(+e.target.value)};
-      const fz=d=>{S.fs=Math.max(18,Math.min(60,S.fs+d));saveS();close();route()};
-      $('#dfm').onclick=()=>fz(-3);$('#dfp').onclick=()=>fz(3);
+      const z0=Math.max(.7,Math.min(1,+S.bz||1));if(z0<=.7)$('#dfm').disabled=true;if(z0>=1)$('#dfp').disabled=true;
+      const fz=d=>{S.bz=Math.round(Math.max(.7,Math.min(1,(+S.bz||1)+d))*100)/100;saveS();close();route()};
+      $('#dfm').onclick=()=>fz(-.06);$('#dfp').onclick=()=>fz(.06);
     }else b.innerHTML='';
     dw.classList.add('open');ov.classList.add('open');
   }
