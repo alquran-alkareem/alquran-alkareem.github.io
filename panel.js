@@ -281,8 +281,7 @@ function build(){
       +'<a class="qbi" href="#/search" aria-label="بحث">'+IC.search+'</a>'
       +'<a class="qbi qbc" href="#/surahs" aria-label="الفهرس"><span class="qpage"></span>'+IC.emblem+'</a>'
       +'<button class="qbi qbplay" aria-label="تشغيل الصفحة">'+IC.play+'</button>'
-      +'<button class="qbi qbnext" aria-label="السورة التالية">'+IC.next+'<span class="nm"></span></button>'
-      +'<button class="qbi qbfs" data-fs aria-label="ملء الشاشة">'+IC.fs+'</button>';
+      +'<button class="qbi qbnext" aria-label="السورة التالية">'+IC.next+'<span class="nm"></span></button>';
     ctl.appendChild(bar);
     bar.querySelector('.qbplay').onclick=function(){var p=document.getElementById('ppl');if(p)p.click()};
     bar.querySelector('.qbprev').onclick=function(){var b=document.getElementById('ps');if(b)b.click()};
