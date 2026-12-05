@@ -178,7 +178,7 @@ function bookView(P0,tgt,intro){
   let spread,halfW,pageH,pfs,busy=false,sel=null,playK=null,fl=null,alive=true,mb=null,fsC=new Map();
   const firstS=i=>locate(PS[i])[0];
   const lastG=i=>(i+1<P?PS[i+1]:6236+1)-1;
-  let gfs=16,rowH=40,W100=0,cvx=null;const isPh=()=>!spread&&halfW<640;const PM=()=>spread?14:isPh()?0:12;const PQ=.8;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
+  let gfs=16,rowH=40,W100=0,cvx=null;const isPh=()=>!spread&&halfW<640;const PM=()=>spread?14:isPh()?0:12;const PQ=.6;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
   const mw=t=>{if(!cvx){cvx=document.createElement('canvas').getContext('2d');cvx.font='100px '+getComputedStyle(mb).fontFamily}return cvx.measureText(t).width};
   const pageRows=i=>{const R=Array.from({length:16},()=>[]),bn={};let k=0;const ML=window.ML&&window.ML[i]||[];
     for(let g=PS[i],e=lastG(i);g<=e;g++,k++){const[s,a]=locate(g),t=Q[s-1].v[a-1],ml=ML[k]||'1';const re=/\S+/g;let m,j=0,L=1,first=true;
@@ -187,7 +187,7 @@ function bookView(P0,tgt,intro){
     return{R,bn}};
   let ffam='',spW=0;
   const lineW=ws=>{let n=0,e=0,t='';for(const x of ws){t+=(n?' ':'')+Q[x.s-1].v[x.a-1].slice(x.b0,x.e0);n++;if(x.last)e++}
-    if(!spW)spW=mw(' ');return mw(t)+e*125+Math.max(0,n-1)*Math.max(0,12-spW)};
+    if(!spW)spW=mw(' ');return mw(t)+e*125+Math.max(0,n-1)*Math.max(0,(isPh()?8:12)-spW)};
   try{const c=JSON.parse(localStorage.getItem('qw3')||'null');if(c&&c.k==='h4')W100=c.v}catch(e){}
   const measureW=(q)=>{q=q||.95;const f=[];for(let i=0;i<P;i+=8){const{R}=pageRows(i);for(let L=1;L<=15;L++)if(R[L].length>=4)f.push(lineW(R[L]))}f.sort((x,y)=>x-y);return f[Math.min(f.length-1,Math.floor(f.length*q))]||2600};
   const calcLayout=()=>{const aw=mb.clientWidth-(spread?20:0)-2*PM(),ah=mb.clientHeight;
@@ -206,7 +206,7 @@ function bookView(P0,tgt,intro){
       if(!ws.length){h+=`<div class="ln" style="height:${rh}px"></div>`;continue}
       const lw=lineW(ws);const fl2=isPh()?Math.min(gfs,100*aw*.995/lw):Math.max(gfs*.88,Math.min(gfs,100*aw*.995/lw));const short=lw*fl2/100<.6*aw;
       for(const w of ws){const{s,a}=w;x+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${window.DT?DT(s,a,w.b0,w.e0):DM(Q[s-1].v[a-1].slice(w.b0,w.e0))}${w.last?`<span class="end">${N(a)}</span>`:''}</span>`}
-      h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fl2.toFixed(2)}px;padding:0 ${padM}px;${short?'':'gap:.12em'}">${x}</div>`}
+      h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fl2.toFixed(2)}px;padding:0 ${padM}px;${short?'':'gap:'+(isPh()?.08:.12)+'em'}">${x}</div>`}
     return h};
   const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"${isPh()?' style="padding-left:12px;padding-right:12px"':''}><div class="ph"><span>${jzTxt(i)}</span><span>${S0.n}</span></div>${body}<div class="pf">${N(i+1)}</div></div></div>`};
   const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
