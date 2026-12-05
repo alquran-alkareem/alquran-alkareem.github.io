@@ -178,7 +178,7 @@ function bookView(P0,tgt,intro){
   let spread,halfW,pageH,pfs,busy=false,sel=null,playK=null,fl=null,alive=true,mb=null,fsC=new Map();
   const firstS=i=>locate(PS[i])[0];
   const lastG=i=>(i+1<P?PS[i+1]:6236+1)-1;
-  let gfs=16,rowH=40,W100=0,cvx=null;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
+  let gfs=16,rowH=40,W100=0,cvx=null;const isPh=()=>!spread&&halfW<640;const PM=()=>spread?14:isPh()?0:12;const PQ=.8;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
   const mw=t=>{if(!cvx){cvx=document.createElement('canvas').getContext('2d');cvx.font='100px '+getComputedStyle(mb).fontFamily}return cvx.measureText(t).width};
   const pageRows=i=>{const R=Array.from({length:16},()=>[]),bn={};let k=0;const ML=window.ML&&window.ML[i]||[];
     for(let g=PS[i],e=lastG(i);g<=e;g++,k++){const[s,a]=locate(g),t=Q[s-1].v[a-1],ml=ML[k]||'1';const re=/\S+/g;let m,j=0,L=1,first=true;
@@ -189,11 +189,11 @@ function bookView(P0,tgt,intro){
   const lineW=ws=>{let n=0,e=0,t='';for(const x of ws){t+=(n?' ':'')+Q[x.s-1].v[x.a-1].slice(x.b0,x.e0);n++;if(x.last)e++}
     if(!spW)spW=mw(' ');return mw(t)+e*125+Math.max(0,n-1)*Math.max(0,12-spW)};
   try{const c=JSON.parse(localStorage.getItem('qw3')||'null');if(c&&c.k==='h4')W100=c.v}catch(e){}
-  const measureW=()=>{const f=[];for(let i=0;i<P;i+=8){const{R}=pageRows(i);for(let L=1;L<=15;L++)if(R[L].length>=4)f.push(lineW(R[L]))}f.sort((x,y)=>x-y);return f[Math.min(f.length-1,Math.floor(f.length*.95))]||2600};
-  const calcLayout=()=>{const aw=mb.clientWidth-(spread?20:0)-2*(spread?14:12),ah=mb.clientHeight;
+  const measureW=(q)=>{q=q||.95;const f=[];for(let i=0;i<P;i+=8){const{R}=pageRows(i);for(let L=1;L<=15;L++)if(R[L].length>=4)f.push(lineW(R[L]))}f.sort((x,y)=>x-y);return f[Math.min(f.length-1,Math.floor(f.length*q))]||2600};
+  const calcLayout=()=>{const aw=mb.clientWidth-(spread?20:0)-2*PM(),ah=mb.clientHeight;
     if(!W100){W100=measureW()}
-    const hi=ah/15/1.5;gfs=Math.max(9,Math.min(100*aw*.98/W100,hi/1.15));gfs=Math.max(9,Math.floor(gfs*bz()*2)/2);rowH=Math.min(ah/15,hi*1.5)};
-  const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-(spread?20:0)-2*(spread?14:12);const padM=spread?14:12;let h='';const skip={};
+    const hi=ah/15/1.5;let WW=W100;if(isPh()){if(window.__WPk!==W100){window.__WP=measureW(PQ);window.__WPk=W100}WW=window.__WP}gfs=Math.max(9,Math.min(100*aw*.98/WW,hi/1.15));gfs=Math.max(9,Math.floor(gfs*bz()*2)/2);rowH=Math.min(ah/15,hi*1.5)};
+  const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-(spread?20:0)-2*PM();const padM=PM();let h='';const skip={};
     let LM=15;if(i<2){LM=1;for(let L=1;L<=15;L++)if(R[L].length)LM=L}const rh=i<2?Math.min(rowH*1.35,gfs*3.2):rowH;
     for(let L=1;L<=LM;L++){const ws=R[L];let x='';const b=bn[L+1]||null;
       const bnr=(s,r)=>{const S0=Q[s-1];return `<div class="sh"><div class="cart">سورة ${S0.n}</div></div>`};
@@ -204,11 +204,11 @@ function bookView(P0,tgt,intro){
       if(nb2&&nb2.r===2){h+=`<div class="ln bn" style="height:${rh}px">${bnr(nb2.s)}</div>`;continue}
       if(nb&&nb.r===2){if(L===1&&!ws.length){h+=`<div class="ln bn st" style="height:${rh}px">${bnr(nb.s)}<div class="bsm2">${BSM}</div></div>`;continue}h+=`<div class="ln bn" style="height:${rh}px"><div class="bsm2">${BSM}</div></div>`;continue}
       if(!ws.length){h+=`<div class="ln" style="height:${rh}px"></div>`;continue}
-      const lw=lineW(ws);const fl2=Math.max(gfs*.88,Math.min(gfs,100*aw*.995/lw));const short=lw*fl2/100<.6*aw;
+      const lw=lineW(ws);const fl2=isPh()?Math.min(gfs,100*aw*.995/lw):Math.max(gfs*.88,Math.min(gfs,100*aw*.995/lw));const short=lw*fl2/100<.6*aw;
       for(const w of ws){const{s,a}=w;x+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${window.DT?DT(s,a,w.b0,w.e0):DM(Q[s-1].v[a-1].slice(w.b0,w.e0))}${w.last?`<span class="end">${N(a)}</span>`:''}</span>`}
       h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fl2.toFixed(2)}px;padding:0 ${padM}px;${short?'':'gap:.12em'}">${x}</div>`}
     return h};
-  const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"><div class="ph"><span>${jzTxt(i)}</span><span>${S0.n}</span></div>${body}<div class="pf">${N(i+1)}</div></div></div>`};
+  const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"${isPh()?' style="padding-left:12px;padding-right:12px"':''}><div class="ph"><span>${jzTxt(i)}</span><span>${S0.n}</span></div>${body}<div class="pf">${N(i+1)}</div></div></div>`};
   const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
   function dims(){const r=bk.getBoundingClientRect(),aw=r.width,ah=r.height;spread=aw>=900&&aw/ah>1.25;if(spread){halfW=Math.round(Math.min(aw/2-16,(ah-12)/1.42));pageH=Math.round(Math.min(ah-12,halfW*1.5))}else if(aw<640){halfW=Math.round(aw);pageH=Math.round(ah)}else{pageH=Math.round(ah-8);halfW=Math.round(Math.min(aw,pageH/1.35))}pfs=Math.round(S.fs*(halfW<420?1.5:1.7));st.className='stage'+(spread?' sp':' one');st.style.width=(spread?halfW*2:halfW)+'px';st.style.height=pageH+'px';
     if(mb)mb.parentNode.remove();const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0';m.innerHTML=shell(0,'<div class="pgbody"></div>');bk.append(m);mb=m.querySelector('.pgbody');calcLayout()}
