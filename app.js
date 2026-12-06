@@ -385,5 +385,43 @@ document.addEventListener('click',function(e){
 },true);
 ['fullscreenchange','webkitfullscreenchange'].forEach(function(n){document.addEventListener(n,fsPaint)});
 fsPaint();
+
+// ===== keep the screen awake while the site is open =====
+(function(){
+  const wl=navigator.wakeLock;
+  if(!wl||!wl.request)return;
+  let sentinel=null,busy=false;
+  const want=()=>get('qwk',true)!==false;
+  const vis=()=>document.visibilityState==='visible';
+  function acquire(){
+    if(!want()||sentinel||busy||!vis())return;
+    busy=true;
+    let p;try{p=wl.request('screen')}catch(e){busy=false;return}
+    if(!p||!p.then){busy=false;return}
+    p.then(function(s){
+      busy=false;
+      if(!want()){try{s.release()}catch(e){};return}
+      sentinel=s;
+      s.addEventListener('release',function(){sentinel=null});
+    },function(){busy=false});
+  }
+  function release(){if(sentinel){try{sentinel.release()}catch(e){};sentinel=null}}
+  function sync(){if(want())acquire();else release()}
+  document.addEventListener('visibilitychange',sync);
+  addEventListener('focus',acquire);
+  addEventListener('pageshow',acquire);
+  setInterval(function(){if(want()&&!sentinel&&vis())acquire()},20000);
+  const host=$('#dmd');
+  if(host&&host.parentNode){
+    const btn=document.createElement('button');
+    btn.className='mi';btn.id='dwk';btn.type='button';
+    const paint=function(){btn.innerHTML='<b>☀</b>إبقاء الشاشة مفتوحة: '+(want()?'مفعّل':'متوقف')};
+    paint();
+    btn.addEventListener('click',function(){put('qwk',!want());paint();sync()});
+    host.parentNode.insertBefore(btn,host.nextSibling);
+  }
+  sync();
+})();
+
 addEventListener('hashchange',()=>{stop();bkTrack();route()});
 route();
