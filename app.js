@@ -172,7 +172,7 @@ function bookView(P0,tgt,intro){
   document.body.classList.add('bookmode');document.body.classList.remove('chrome');
   document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
   document.documentElement.style.setProperty('--nh',$('#nav').offsetHeight+'px');
-  app.innerHTML=`<div class="book" id="bk"><div class="clip"><div class="stage" id="st"></div></div><div class="ctl"><div class="r1"><button id="ps" class="sj"></button><span id="lb"></span><button id="ns" class="sj"></button></div><div class="r2"><button id="bp" title="السابق">›</button><input type="range" id="sl" dir="rtl" min="0" max="603" value="0"><button id="bn" title="التالي">‹</button></div></div></div>`;
+  app.innerHTML=`<div class="book" id="bk"><div class="clip"><div class="zw" id="zw"><div class="stage" id="st"></div></div></div><div class="ctl"><div class="r1"><button id="ps" class="sj"></button><span id="lb"></span><button id="ns" class="sj"></button></div><div class="r2"><button id="bp" title="السابق">›</button><input type="range" id="sl" dir="rtl" min="0" max="603" value="0"><button id="bn" title="التالي">‹</button></div></div></div>`;
   head('قراءة القرآن الكريم','','');
   const bk=$('#bk'),st=$('#st');const tok={};BK.tok=tok;BK.alive=true;
   let spread,halfW,pageH,pfs,busy=false,sel=null,playK=null,fl=null,alive=true,mb=null,fsC=new Map();
@@ -227,6 +227,7 @@ function bookView(P0,tgt,intro){
     const nsx=nextS();$('#ns').textContent=nsx?Q[nsx-1].n+' ‹':'';$('#ns').style.visibility=nsx?'visible':'hidden';
     $('#ps').dataset.s=cs-1;$('#ns').dataset.s=nsx;
     const[s,a]=locate(PS[i]);markRead(s,a);history.replaceState(null,'','#/p/'+(i+1));
+    if(ui.pg!==i){ui.pg=i;zreset(true)}
     renderTb();
   }
   function renderTb(){
@@ -265,11 +266,75 @@ function bookView(P0,tgt,intro){
   BK.jump=jump;BK.goSurah=goSurah;BK.cur=cur;BK.curS=()=>firstS(cur());BK.nextS=()=>nextS();BK.flip=flip;
   let g=null,moved=false;
   let lpT=null,lp=false;const lpc=()=>{clearTimeout(lpT);lpT=null};
-  st.addEventListener('pointerdown',e=>{lp=false;lpc();if(busy)return;g={x:e.clientX,y:e.clientY,id:e.pointerId,t:performance.now(),on:false};moved=false;const tv=e.target.closest('.v');if(tv)lpT=setTimeout(()=>{lpT=null;if(!g||g.on)return;lp=true;const s=+tv.dataset.s,a=+tv.dataset.a;sel={s,a};if(navigator.vibrate)navigator.vibrate(20);g=null;staticRender()},450)});
-  st.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x;if(lpT&&(Math.abs(dx)>8||Math.abs(e.clientY-g.y)>8))lpc();
-    if(!g.on&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(e.clientY-g.y)*1.3){const k=startFlip(dx>0?1:-1);if(!k){g=null;return}g.on=true;g.dir=dx>0?1:-1;try{st.setPointerCapture(g.id)}catch(_){}}
-    if(g.on){moved=true;const p=Math.min(1,Math.max(0,Math.abs(dx)/(halfW*.85)));if(Math.sign(dx)===g.dir)setP(p);else setP(0)}});
-  const up=e=>{lpc();if(!g)return;if(g.on){const dx=Math.abs(e.clientX-g.x),vel=dx/(performance.now()-g.t);const ok=fl.p>.3||vel>.5&&fl.p>.08;anim(ok?1:0,()=>finish(ok))}g=null};
+  // ===== page zoom: pinch, double-tap, pan (page stays a single screen) =====
+  const zw=$('#zw'),cl=zw.parentNode,ZM={z:1,tx:0,ty:0,max:3.5};
+  const zpts=new Map();let zp=null,zpan=null,ztap=0,ztx=0,zty=0,ztm=null;
+  const zb=()=>({bx:zw.offsetLeft+st.offsetLeft,by:zw.offsetTop+st.offsetTop,w:st.offsetWidth,h:st.offsetHeight,cw:cl.clientWidth,ch:cl.clientHeight});
+  function zapply(){
+    if(ZM.z<=1.001){zw.style.transform='';st.style.touchAction='';cl.style.overflow=''}
+    else{zw.style.transform='translate('+ZM.tx.toFixed(2)+'px,'+ZM.ty.toFixed(2)+'px) scale('+ZM.z.toFixed(4)+')';st.style.touchAction='none';cl.style.overflow='hidden'}
+  }
+  function zclamp(){
+    if(ZM.z<=1.001){ZM.z=1;ZM.tx=0;ZM.ty=0;zapply();return}
+    const b=zb(),w=b.w*ZM.z,h=b.h*ZM.z;
+    ZM.tx=w<=b.cw?(b.cw-w)/2-b.bx:Math.min(-b.bx,Math.max(b.cw-b.bx-w,ZM.tx));
+    ZM.ty=h<=b.ch?(b.ch-h)/2-b.by:Math.min(-b.by,Math.max(b.ch-b.by-h,ZM.ty));
+    zapply();
+  }
+  function zsmooth(){zw.style.transition='transform .22s cubic-bezier(.2,.7,.3,1)';clearTimeout(ztm);ztm=setTimeout(()=>{zw.style.transition=''},280)}
+  function zreset(keep){const b=zb();if(!keep||ZM.z<=1.001){ZM.z=1;ZM.tx=0;ZM.ty=0}else{ZM.tx=(b.cw-b.w*ZM.z)/2-b.bx;ZM.ty=-b.by}zclamp()}
+  const zrel=(x,y)=>{const r=cl.getBoundingClientRect();return{x:x-r.left,y:y-r.top}};
+  const zmid=()=>{const a=[...zpts.values()].slice(-2);return a.length<2?null:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y))}};
+  function zpinch(){
+    const m=zmid();if(!m)return;
+    if(g&&g.on&&fl){g=null;finish(false)}
+    lpc();g=null;moved=false;zpan=null;zw.style.transition='';
+    const p=zrel(m.x,m.y),b=zb();
+    zp={d:m.d,z:ZM.z,cx:(p.x-b.bx-ZM.tx)/ZM.z,cy:(p.y-b.by-ZM.ty)/ZM.z};
+  }
+  function ztap2(x,y){
+    zsmooth();
+    if(ZM.z>1.001){ZM.z=1;ZM.tx=0;ZM.ty=0;zapply();return}
+    const b=zb(),p=zrel(x,y),cx=p.x-b.bx,cy=p.y-b.by,z=Math.min(ZM.max,2);
+    ZM.z=z;ZM.tx=cx-cx*z;ZM.ty=cy-cy*z;zclamp();
+  }
+  st.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+  st.addEventListener('touchmove',e=>{if(zp||ZM.z>1.001)e.preventDefault()},{passive:false});
+  st.addEventListener('gesturestart',e=>e.preventDefault());
+  addEventListener('pointerup',e=>{zpts.delete(e.pointerId)},true);addEventListener('pointercancel',e=>{zpts.delete(e.pointerId)},true);
+  st.addEventListener('pointerdown',e=>{
+    if(zpts.size){const now=performance.now();zpts.forEach((v,k)=>{if(now-(v.t||0)>900)zpts.delete(k)})}
+    zpts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
+    try{st.setPointerCapture(e.pointerId)}catch(_){}
+    if(zpts.size>1){zpinch();return}
+    lp=false;lpc();if(busy)return;
+    g={x:e.clientX,y:e.clientY,id:e.pointerId,t:performance.now(),on:false,zoom:ZM.z>1.001};moved=false;
+    const tv=e.target.closest('.v');if(tv)lpT=setTimeout(()=>{lpT=null;if(!g||g.on)return;lp=true;const s=+tv.dataset.s,a=+tv.dataset.a;sel={s,a};if(navigator.vibrate)navigator.vibrate(20);g=null;staticRender()},450)});
+  st.addEventListener('pointermove',e=>{
+    const pp=zpts.get(e.pointerId);if(pp){pp.x=e.clientX;pp.y=e.clientY;pp.t=performance.now()}
+    if(zp){const m=zmid();if(!m)return;const p=zrel(m.x,m.y),b=zb(),z=Math.max(1,Math.min(ZM.max,zp.z*m.d/zp.d));
+      ZM.z=z;ZM.tx=p.x-b.bx-zp.cx*z;ZM.ty=p.y-b.by-zp.cy*z;zclamp();return}
+    if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(lpT&&(Math.abs(dx)>8||Math.abs(dy)>8))lpc();
+    if(g.zoom){if(!zpan)zpan={x:e.clientX,y:e.clientY,tx:ZM.tx,ty:ZM.ty};
+      ZM.tx=zpan.tx+(e.clientX-zpan.x);ZM.ty=zpan.ty+(e.clientY-zpan.y);
+      if(Math.abs(dx)>4||Math.abs(dy)>4)moved=true;zclamp();return}
+    if(!g.on&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.3){const k=startFlip(dx>0?1:-1);if(!k){g=null;return}g.on=true;g.dir=dx>0?1:-1;try{st.setPointerCapture(g.id)}catch(_){}}
+    if(g.on){moved=true;const fr=Math.min(1,Math.max(0,Math.abs(dx)/(halfW*.85)));if(Math.sign(dx)===g.dir)setP(fr);else setP(0)}});
+  const up=e=>{
+    zpts.delete(e.pointerId);
+    if(zp){
+      if(zpts.size<2){zp=null;zsmooth();
+        if(ZM.z<1.06){ZM.z=1;ZM.tx=0;ZM.ty=0;zapply()}else zclamp();
+        const a=[...zpts.entries()].slice(-1)[0];
+        if(a){g={x:a[1].x,y:a[1].y,id:a[0],t:performance.now(),on:false,zoom:true};moved=true;zpan={x:a[1].x,y:a[1].y,tx:ZM.tx,ty:ZM.ty}}}
+      return}
+    lpc();if(!g)return;
+    if(g.on){const dx=Math.abs(e.clientX-g.x),vel=dx/(performance.now()-g.t);const ok=fl.p>.3||vel>.5&&fl.p>.08;anim(ok?1:0,()=>finish(ok))}
+    else if(!moved&&!busy&&performance.now()-g.t<420){const now=performance.now();
+      if(ztap&&now-ztap<340&&Math.hypot(e.clientX-ztx,e.clientY-zty)<46){ztap=0;ztap2(e.clientX,e.clientY)}
+      else{ztap=now;ztx=e.clientX;zty=e.clientY}}
+    g=null;zpan=null};
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   st.addEventListener('click',e=>{if(lp){lp=false;return}if(moved||busy){moved=false;return}if(sel){sel=null;staticRender();return}document.body.classList.toggle('chrome')});
   bk.addEventListener('click',e=>{const t=e.target.closest('[data-x]');if(!t||!sel)return;const x=t.dataset.x,{s,a}=sel;
@@ -282,7 +347,7 @@ function bookView(P0,tgt,intro){
   $('#sl').onchange=e=>jump(+e.target.value);
   const key=e=>{if(e.key==='ArrowLeft')flip(1);else if(e.key==='ArrowRight')flip(-1)};
   addEventListener('keydown',key);
-  let rt;const rs=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(busy)return;const c=cur();dims();v=viewOf(c);staticRender()},250)};
+  let rt;const rs=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(busy)return;const c=cur();dims();v=viewOf(c);staticRender();zreset(true)},250)};
   addEventListener('resize',rs);
   addEventListener('hashchange',()=>{alive=false;if(BK.tok===tok)BK.alive=false;removeEventListener('keydown',key);removeEventListener('resize',rs)},{once:true});
   let cached=!!W100;if(!cached&&document.fonts)document.fonts.load('100px UHafs','بِسۡمِ').then(()=>{if(alive&&!busy&&!fl){cvx=null;spW=0;W100=0;dims();try{localStorage.setItem('qw3',JSON.stringify({k:'h4',v:W100}))}catch(e){}staticRender()}});
