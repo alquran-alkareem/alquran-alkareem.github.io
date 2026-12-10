@@ -168,7 +168,7 @@ const pageOfSA=(s,a)=>pageOfG(gid(s,a));
 const surahStartPage=s=>pageOfG(gid(s,1));
 function bookView(P0,tgt,intro){
   stop();setNav('home');
-  const P=604;let v=0;
+  const P=604,MW100=2256.3;let v=0;
   document.body.classList.add('bookmode');document.body.classList.remove('chrome');
   document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
   document.documentElement.style.setProperty('--nh',$('#nav').offsetHeight+'px');
@@ -178,7 +178,7 @@ function bookView(P0,tgt,intro){
   let spread,halfW,pageH,pfs,busy=false,sel=null,playK=null,fl=null,alive=true,mb=null,fsC=new Map();
   const firstS=i=>locate(PS[i])[0];
   const lastG=i=>(i+1<P?PS[i+1]:6236+1)-1;
-  let gfs=16,rowH=40,W100=0,cvx=null;const isPh=()=>!spread&&halfW<640;const PM=()=>spread?14:isPh()?0:12;const PQ=.6;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
+  let gfs=16,ugfs=16,rowH=40,W100=0,cvx=null;const isPh=()=>!spread&&halfW<640;const PM=()=>spread?14:isPh()?0:12;const PQ=.6;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
   const mw=t=>{if(!cvx){cvx=document.createElement('canvas').getContext('2d');cvx.font='100px '+getComputedStyle(mb).fontFamily}return cvx.measureText(t).width};
   const pageRows=i=>{const R=Array.from({length:16},()=>[]),bn={};let k=0;const ML=window.ML&&window.ML[i]||[];
     for(let g=PS[i],e=lastG(i);g<=e;g++,k++){const[s,a]=locate(g),t=Q[s-1].v[a-1],ml=ML[k]||'1';const re=/\S+/g;let m,j=0,L=1,first=true;
@@ -192,7 +192,7 @@ function bookView(P0,tgt,intro){
   const measureW=(q)=>{q=q||.95;const f=[];for(let i=0;i<P;i+=8){const{R}=pageRows(i);for(let L=1;L<=15;L++)if(R[L].length>=4)f.push(lineW(R[L]))}f.sort((x,y)=>x-y);return f[Math.min(f.length-1,Math.floor(f.length*q))]||2600};
   const calcLayout=()=>{const aw=mb.clientWidth-(spread?20:0)-2*PM(),ah=mb.clientHeight;
     if(!W100){W100=measureW()}
-    const hi=ah/15/1.5;let WW=W100;if(isPh()){if(window.__WPk!==W100){window.__WP=measureW(PQ);window.__WPk=W100}WW=window.__WP}gfs=Math.max(9,Math.min(100*aw*.98/WW,hi/1.15));gfs=Math.max(9,Math.floor(gfs*bz()*2)/2);rowH=Math.min(ah/15,hi*1.5)};
+    const hi=ah/15/1.5;let WW=W100;if(isPh()){if(window.__WPk!==W100){window.__WP=measureW(PQ);window.__WPk=W100}WW=window.__WP}gfs=Math.max(9,Math.min(100*aw*.98/WW,hi/1.15));gfs=Math.max(9,Math.floor(gfs*bz()*2)/2);ugfs=Math.max(9,Math.floor(Math.min(gfs,100*aw*.995/MW100)*2)/2);rowH=Math.min(ah/15,hi*1.5)};
   const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-(spread?20:0)-2*PM();const padM=PM();let h='';const skip={};
     let LM=15;if(i<2){LM=1;for(let L=1;L<=15;L++)if(R[L].length)LM=L}const rh=i<2?Math.min(rowH*1.35,gfs*3.2):rowH;
     for(let L=1;L<=LM;L++){const ws=R[L];let x='';const b=bn[L+1]||null;
@@ -204,7 +204,7 @@ function bookView(P0,tgt,intro){
       if(nb2&&nb2.r===2){h+=`<div class="ln bn" style="height:${rh}px">${bnr(nb2.s)}</div>`;continue}
       if(nb&&nb.r===2){if(L===1&&!ws.length){h+=`<div class="ln bn st" style="height:${rh}px">${bnr(nb.s)}<div class="bsm2">${BSM}</div></div>`;continue}h+=`<div class="ln bn" style="height:${rh}px"><div class="bsm2">${BSM}</div></div>`;continue}
       if(!ws.length){h+=`<div class="ln" style="height:${rh}px"></div>`;continue}
-      const lw=lineW(ws);const fl2=isPh()?Math.min(gfs,100*aw*.995/lw):Math.max(gfs*.88,Math.min(gfs,100*aw*.995/lw));const short=lw*fl2/100<.6*aw;
+      const lw=lineW(ws);const fl2=Math.min(ugfs,100*aw*.995/lw);const short=lw*fl2/100<.6*aw;
       for(const w of ws){const{s,a}=w;x+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${window.DT?DT(s,a,w.b0,w.e0):DM(Q[s-1].v[a-1].slice(w.b0,w.e0))}${w.last?`<span class="end">${N(a)}</span>`:''}</span>`}
       h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fl2.toFixed(2)}px;padding:0 ${padM}px;${short?'':'gap:'+(isPh()?.08:.12)+'em'}">${x}</div>`}
     return h};
