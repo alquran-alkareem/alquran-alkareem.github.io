@@ -30,7 +30,23 @@ const KEY='qtj';let on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}
 let D=null,loading=false;
 const cache={};
 function spans(s,a){const k=s+':'+a;if(cache[k])return cache[k];const str=D.d[s-1][a-1];const out=[];if(str){let p=0;for(const tok of str.split(';')){const [d,l,c]=tok.split(',').map(Number);p+=d;out.push([p,p+l,D.codes[c]]);p+=l}}if(window.TKP){const ts=(window.TKP[s-1]||[])[a-1];if(ts){let q=0;for(const tok of ts.split(';')){const [d,l]=tok.split(',').map(Number);q+=d;out.push([q,q+l,'tafkhim']);q+=l}out.sort((x,y)=>x[0]-y[0])}}return cache[k]=out}
-window.DT=function(s,a,b0,e0){const t=Q[s-1].v[a-1];if(b0==null){b0=0;e0=t.length}if(!on||!D)return DM(t.slice(b0,e0));const sp=spans(s,a);let h='',p=b0;for(const[b,e,c]of sp){if(e<=b0)continue;if(b>=e0)break;const bb=Math.max(b,b0),ee=Math.min(e,e0);if(bb>p)h+=DM(t.slice(p,bb));h+='<span class="tj-'+c+'">'+DM(t.slice(bb,ee))+'</span>';p=ee}if(p<e0)h+=DM(t.slice(p,e0));return h};
+const PRI={madda_necessary:7,madda_obligatory:6,madda_permissible:5,madda_normal:4,qalaqah:3,ghunnah:2,ikhafa:2,ikhafa_shafawi:2,iqlab:2,tafkhim:1};
+function wordRule(s,a,b0,e0){const sp=spans(s,a);let best=null,bp=0;for(const[b,e,c]of sp){if(e<=b0||b>=e0)continue;const p=PRI[c]||0;if(p>bp){bp=p;best=c}}return best}
+function wrapWord(s,a,b0,e0){const t=Q[s-1].v[a-1];const c=wordRule(s,a,b0,e0);const txt=DM(t.slice(b0,e0));return c?'<span class="tj-'+c+'">'+txt+'</span>':txt}
+/* A word is never split into more than one span: splitting inside a word breaks Arabic
+   letter joining and changes the word's rendered width, which breaks the mushaf line
+   layout (words shift and overlap). Colors are applied per whole word instead. */
+window.DT=function(s,a,b0,e0){
+  const t=Q[s-1].v[a-1];
+  if(b0==null){
+    if(!on||!D)return DM(t);
+    const re=/\S+/g;let out='',last=0,m;
+    while((m=re.exec(t))){out+=DM(t.slice(last,m.index));out+=wrapWord(s,a,m.index,m.index+m[0].length);last=m.index+m[0].length}
+    return out+DM(t.slice(last));
+  }
+  if(!on||!D)return DM(t.slice(b0,e0));
+  return wrapWord(s,a,b0,e0);
+};
 function load(cb){if(D)return cb();if(loading)return;loading=true;window.TJP=window.TJP||[];let n=0;const fail=()=>{loading=false;on=false;try{localStorage.setItem(KEY,'0')}catch(e){}ui();alert('تعذر تحميل بيانات التجويد')};const done=()=>{if(++n<5)return;const P=window.TJP.slice().sort((x,y)=>(x.a||0)-(y.a||0));if(P.length<4)return fail();D={codes:P[0].codes,d:[].concat(...P.map(p=>p.d))};loading=false;cb()};for(let i=1;i<=4;i++){const sc=document.createElement('script');sc.src='tj'+i+'.js';sc.onload=done;sc.onerror=fail;document.head.appendChild(sc)}{const sc=document.createElement('script');sc.src='tk.js';sc.onload=done;sc.onerror=done;document.head.appendChild(sc)}}
 function ui(){if(!sw)return;sw.classList.toggle('on',on);sw.setAttribute('aria-checked',on);lg.classList.toggle('off',!on)}
 function setOn(v,after){on=v;try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}ui();const rr=()=>{try{route()}catch(e){location.reload()}};if(v&&!D)load(rr);else rr()}
