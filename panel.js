@@ -191,45 +191,53 @@ function bind(){
   const dw=document.getElementById('dw');
   if(!dw||document.getElementById('updchk'))return;
   const b=document.createElement('button');
-  b.className='mi';b.id='updchk';b.innerHTML='<b>\u27F3</b>\u0627\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u062A\u062D\u062F\u064A\u062B\u0627\u062A';
+  b.className='mi';b.id='updchk';b.innerHTML='<b>\u27F3</b>التحقق من التحديثات';
   const set=dw.querySelector('a[href="#/set"]');
   const cred=dw.querySelector('.cred');
   if(set&&set.parentNode===dw){set.insertAdjacentElement('afterend',b)}
   else if(cred){dw.insertBefore(b,cred)}else{dw.append(b)}
   const label=b.innerHTML;
+  const norm=v=>String(v||'').replace(/^quran-/,'').replace(/^v/i,'');
   b.onclick=async function(){
     if(b.dataset.busy)return;
-    const done=m=>{clearTimeout(guard);delete b.dataset.busy;b.innerHTML=label;if(m&&typeof toast==='function')toast(m)};
-    const guard=setTimeout(()=>{if(b.dataset.busy)done('\u062A\u0639\u0630\u0631 \u0627\u0644\u062A\u062D\u0642\u0642 \u0627\u0644\u0622\u0646\u060C \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0644\u062D\u0638\u0627\u062A')},15000);
-    b.dataset.busy='1';b.innerHTML='<b>\u27F3</b>\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u0642\u0642\u2026';
-    if(!('serviceWorker' in navigator)){done('\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0644\u0627 \u064A\u062F\u0639\u0645 \u0627\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u062A\u062D\u062F\u064A\u062B');return}
+    let guard=null;
+    const done=m=>{if(guard){clearTimeout(guard);guard=null}delete b.dataset.busy;b.innerHTML=label;if(m&&typeof toast==='function')toast(m)};
+    guard=setTimeout(()=>{if(b.dataset.busy)done('تعذر التحقق الآن، جرّب بعد لحظات')},15000);
+    b.dataset.busy='1';b.innerHTML='<b>\u27F3</b>جارٍ التحقق\u2026';
+    if(!('serviceWorker' in navigator)){done('المتصفح لا يدعم التحقق من التحديث');return}
     let reg=null;
     try{reg=await navigator.serviceWorker.getRegistration()}catch(e){}
     if(!reg){location.reload();return}
     let curV=null,netV=null;
-    try{const ks=await caches.keys();const k=ks.find(x=>/^quran-v/.test(x));curV=k?k.slice(6):null}catch(e){}
-    try{const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const V='([^']+)'/);netV=m?m[1]:null}catch(e){}
-    if(curV&&netV&&curV===netV){done('\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');return}
+    try{const ks=await caches.keys();const k=ks.find(x=>/^quran-v/.test(x));curV=k?norm(k.slice(6)):null}catch(e){}
+    try{const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const\s+V\s*=\s*["']([^"']+)["']/);netV=m?norm(m[1]):null}catch(e){}
+    if(curV&&netV&&curV===netV&&!reg.waiting&&!reg.installing){done('أنت على آخر نسخة');return}
     let err=null;
-    for(let i=0;i<3;i++){
+    for(let i=0;i<4;i++){
       try{await reg.update();err=null}catch(e){err=e}
       if(reg.waiting||reg.installing)break;
-      await new Promise(r=>setTimeout(r,900));
+      await new Promise(r=>setTimeout(r,1200));
     }
     let w=reg.waiting||reg.installing;
     if(!w){
-      if(netV&&curV&&netV===curV)done('\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');
-      else if(netV&&curV&&netV!==curV)done('\u064A\u0648\u062C\u062F \u0625\u0635\u062F\u0627\u0631 \u062C\u062F\u064A\u062F \u0644\u0645 \u064A\u062A\u0645 \u062A\u0646\u0634\u064A\u0637\u0647 \u0628\u0639\u062F\u060C \u0623\u063A\u0644\u0642 \u0627\u0644\u0635\u0641\u062D\u0629 \u0648\u0627\u0641\u062A\u062D\u0647\u0627');
-      else done(err?'\u062A\u0639\u0630\u0631 \u0627\u0644\u062A\u062D\u0642\u0642 \u0627\u0644\u0622\u0646\u060C \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0644\u062D\u0638\u0627\u062A':'\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');
-      return}
-    if(curV&&netV&&curV===netV){/* equal versions but a worker waits: activate it anyway */}
-    if(!navigator.serviceWorker.controller&&w.state!=='installed'){done('\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');return}
+      if(curV&&netV&&curV===netV){done('أنت على آخر نسخة');return}
+      if(netV){
+        b.innerHTML='<b>\u27F3</b>جارٍ التحديث\u2026';
+        try{await reg.unregister()}catch(e){}
+        try{const ks=await caches.keys();await Promise.all(ks.filter(x=>x.indexOf('quran-')===0).map(x=>caches.delete(x)))}catch(e){}
+        setTimeout(()=>location.reload(),600);
+        return;
+      }
+      done(err?'تعذر التحقق الآن، جرّب بعد لحظات':'أنت على آخر نسخة');
+      return;
+    }
+    if(!navigator.serviceWorker.controller&&w.state!=='installed'){done('أنت على آخر نسخة');return}
     const st=await new Promise(res=>{
       if(w.state==='installed'||w.state==='activated'||w.state==='redundant')return res(w.state);
       w.addEventListener('statechange',function h(){if(w.state==='installed'||w.state==='activated'||w.state==='redundant'){w.removeEventListener('statechange',h);res(w.state)}});
     });
-    if(st!=='installed'){done('\u0623\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0633\u062E\u0629');return}
-    b.innerHTML='<b>\u27F3</b>\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u062F\u064A\u062B\u2026';
+    if(st!=='installed'){done('أنت على آخر نسخة');return}
+    b.innerHTML='<b>\u27F3</b>جارٍ التحديث\u2026';
     try{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true})}catch(e){}
     try{w.postMessage('SKIP_WAITING')}catch(e){}
     setTimeout(()=>location.reload(),3000);
