@@ -31,24 +31,63 @@ let D=null,loading=false;
 const cache={};
 function spans(s,a){const k=s+':'+a;if(cache[k])return cache[k];const str=D.d[s-1][a-1];const out=[];if(str){let p=0;for(const tok of str.split(';')){const [d,l,c]=tok.split(',').map(Number);p+=d;out.push([p,p+l,D.codes[c]]);p+=l}}if(window.TKP){const ts=(window.TKP[s-1]||[])[a-1];if(ts){let q=0;for(const tok of ts.split(';')){const [d,l]=tok.split(',').map(Number);q+=d;out.push([q,q+l,'tafkhim']);q+=l}out.sort((x,y)=>x[0]-y[0])}}return cache[k]=out}
 const PRI={madda_necessary:7,madda_obligatory:6,madda_permissible:5,madda_normal:4,qalaqah:3,ghunnah:2,ikhafa:2,ikhafa_shafawi:2,iqlab:2,tafkhim:1};
-function wordRule(s,a,b0,e0){const sp=spans(s,a);let best=null,bp=0;for(const[b,e,c]of sp){if(e<=b0||b>=e0)continue;const p=PRI[c]||0;if(p>bp){bp=p;best=c}}return best}
-function wrapWord(s,a,b0,e0){const t=Q[s-1].v[a-1];const c=wordRule(s,a,b0,e0);const txt=DM(t.slice(b0,e0));return c?'<span class="tj-'+c+'">'+txt+'</span>':txt}
-/* A word is never split into more than one span: splitting inside a word breaks Arabic
-   letter joining and changes the word's rendered width, which breaks the mushaf line
-   layout (words shift and overlap). Colors are applied per whole word instead. */
+/* Colouring is per letter again, but a letter is never separated from its own diacritics,
+   and every boundary between two coloured pieces carries a ZERO WIDTH JOINER on both sides.
+   Without the joiners, engines that shape each inline box on its own (WebKit) draw the
+   letters in isolated/final form: the word gets wider and the mushaf line falls apart. */
+const ZWJ='\u200d',MRK=/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ff]/,RJ='آأؤإاةدذرزوٱى';
+const jt=c=>c==='ء'?'U':MRK.test(c)?'M':RJ.indexOf(c)>=0?'R':'D';
+const joinFwd=c=>jt(c)==='D',joinBack=c=>jt(c)==='D'||jt(c)==='R';
+const baseEnd=(t,i)=>{while(i>=0&&MRK.test(t[i]))i--;return i>=0?t[i]:''};
+function runs(s,a){const k='u'+s+':'+a;if(cache[k])return cache[k];
+  const t=Q[s-1].v[a-1],n=t.length,sp=spans(s,a),rule=new Array(n);
+  for(const[b,e,c]of sp){const p=PRI[c]||0;for(let i=Math.max(0,b);i<e&&i<n;i++){const cur=rule[i];if(!cur||p>(PRI[cur]||0))rule[i]=c}}
+  const out=[];let i=0;
+  while(i<n){let j=i+1;while(j<n&&MRK.test(t[j]))j++;
+    let r=null,rp=-1;for(let x=i;x<j;x++){const c=rule[x];if(c&&(PRI[c]||0)>rp){rp=PRI[c]||0;r=c}}
+    const p=out[out.length-1];
+    if(p&&p.r===r){p.e=j}else out.push({b:i,e:j,r});
+    i=j}
+  return cache[k]=out}
+/* Blink and Gecko shape a whole line at once, so plain inline spans keep the word intact and
+   no joiner is needed. WebKit shapes every inline box on its own, so there the joiners are the
+   only thing that keeps the letters connected. One probe tells which engine we are on. */
+let ZM=null;
+function needZwj(){if(ZM!=null)return ZM;
+  try{const d=document.createElement('div');
+    d.style.cssText='position:absolute;left:-99999px;top:0;white-space:nowrap;direction:rtl;font-family:"UHafs",serif;font-size:40px';
+    d.textContent='بِبِ';document.body.appendChild(d);const a=d.getBoundingClientRect().width;
+    d.innerHTML='بِ<span>بِ</span>';const b=d.getBoundingClientRect().width;
+    d.remove();ZM=!(a>0)||Math.abs(b-a)/a>0.004;
+  }catch(e){ZM=false}
+  return ZM}
+function piece(t,segs,i){const sg=segs[i],nx=segs[i+1],pv=segs[i-1];let pre='',post='';
+  if(ZM&&pv){const A=baseEnd(t,pv.e-1),B=t[sg.b];if(A&&B&&joinFwd(A)&&joinBack(B))pre=ZWJ}
+  if(ZM&&nx){const A=baseEnd(t,sg.e-1),B=t[nx.b];if(A&&B&&joinFwd(A)&&joinBack(B))post=ZWJ}
+  const txt=pre+DM(t.slice(sg.b,sg.e))+post;
+  return sg.r?'<span class="tj-'+sg.r+'">'+txt+'</span>':txt}
+function mergeTo(segs,n){const out=segs.slice();
+  while(out.length>n){let bi=0,bl=1e9;
+    for(let i=0;i<out.length-1;i++){const l=out[i+1].e-out[i].b;if(l<bl){bl=l;bi=i}}
+    const A=out[bi],B=out[bi+1],r=((PRI[A.r]||0)>=(PRI[B.r]||0))?A.r:B.r;
+    out.splice(bi,2,{b:A.b,e:B.e,r})}
+  return out}
+function emit(s,a,b0,e0,n){const t=Q[s-1].v[a-1],segs0=[];
+  for(const r of runs(s,a)){const b=Math.max(r.b,b0),e=Math.min(r.e,e0);if(e<=b)continue;
+    const p=segs0[segs0.length-1];if(p&&p.r===r.r){p.e=e}else segs0.push({b,e,r:r.r})}
+  const segs=n?mergeTo(segs0,n):segs0;
+  let h='';for(let i=0;i<segs.length;i++)h+=piece(t,segs,i);
+  return h}
 window.DT=function(s,a,b0,e0){
   const t=Q[s-1].v[a-1];
-  if(b0==null){
-    if(!on||!D)return DM(t);
-    const re=/\S+/g;let out='',last=0,m;
-    while((m=re.exec(t))){out+=DM(t.slice(last,m.index));out+=wrapWord(s,a,m.index,m.index+m[0].length);last=m.index+m[0].length}
-    return out+DM(t.slice(last));
-  }
-  if(!on||!D)return DM(t.slice(b0,e0));
-  return wrapWord(s,a,b0,e0);
+  if(b0!=null){if(!on||!D)return DM(t.slice(b0,e0));return emit(s,a,b0,e0)}
+  if(!on||!D)return DM(t);
+  const re=/\S+/g;let out='',last=0,m;
+  while((m=re.exec(t))){out+=DM(t.slice(last,m.index));out+=emit(s,a,m.index,m.index+m[0].length);last=m.index+m[0].length}
+  return out+DM(t.slice(last));
 };
 function load(cb){if(D)return cb();if(loading)return;loading=true;window.TJP=window.TJP||[];let n=0;const fail=()=>{loading=false;on=false;try{localStorage.setItem(KEY,'0')}catch(e){}ui();alert('تعذر تحميل بيانات التجويد')};const done=()=>{if(++n<5)return;const P=window.TJP.slice().sort((x,y)=>(x.a||0)-(y.a||0));if(P.length<4)return fail();D={codes:P[0].codes,d:[].concat(...P.map(p=>p.d))};loading=false;cb()};for(let i=1;i<=4;i++){const sc=document.createElement('script');sc.src='tj'+i+'.js';sc.onload=done;sc.onerror=fail;document.head.appendChild(sc)}{const sc=document.createElement('script');sc.src='tk.js';sc.onload=done;sc.onerror=done;document.head.appendChild(sc)}}
-function ui(){if(!sw)return;sw.classList.toggle('on',on);sw.setAttribute('aria-checked',on);lg.classList.toggle('off',!on)}
+function ui(){document.body.classList.toggle('tjc',on&&needZwj());if(!sw)return;sw.classList.toggle('on',on);sw.setAttribute('aria-checked',on);lg.classList.toggle('off',!on)}
 function setOn(v,after){on=v;try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}ui();const rr=()=>{try{route()}catch(e){location.reload()}};if(v&&!D)load(rr);else rr()}
 const THEMES=['sepia','dark','light'];
 function cycleTheme(){const i=THEMES.indexOf(S.theme);S.theme=THEMES[(i+1)%3];saveS();document.body.classList.remove('dark','sepia');if(S.theme!=='light')document.body.classList.add(S.theme)}
@@ -65,5 +104,7 @@ ov.onclick=e=>{if(e.target===ov||e.target.closest('.tjh button'))ov.classList.re
 sw.onclick=()=>setOn(!on);
 addEventListener('keydown',e=>{if(e.key==='Escape')ov.classList.remove('open')});
 ui();if(on&&!D)load(()=>{try{route()}catch(e){}})}
+function redetect(){if(!window.DT)return;const before=ZM;ZM=null;const now=needZwj();if(now!==before){ui();try{route()}catch(e){}}}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(redetect);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
