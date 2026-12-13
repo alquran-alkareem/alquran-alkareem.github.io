@@ -212,7 +212,19 @@ function bookView(P0,tgt,intro){
     return h};
   const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"${isPh()?' style="padding-left:12px;padding-right:12px"':''}><div class="ph"><span>${jzTxt(i)}</span><span>${S0.n}</span></div>${body}<div class="pf">${N(i+1)}</div></div></div>`};
   const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
-  function dims(){const r=bk.getBoundingClientRect(),aw=r.width,ah=r.height;spread=aw>=900&&aw/ah>1.25;if(spread){halfW=Math.round(Math.min(aw/2-16,(ah-12)/1.42));pageH=Math.round(Math.min(ah-12,halfW*1.5))}else if(aw<640){halfW=Math.round(aw);pageH=Math.round(ah)}else{pageH=Math.round(ah-8);halfW=Math.round(Math.min(aw,pageH/1.35))}pfs=Math.round(S.fs*(halfW<420?1.5:1.7));st.className='stage'+(spread?' sp':' one');st.style.width=(spread?halfW*2:halfW)+'px';st.style.height=pageH+'px';
+  function dims(){let aw=innerWidth,ah=innerHeight;
+    const vv=window.visualViewport;
+    if(vv&&vv.width>0&&vv.height>0){aw=Math.min(aw,vv.width);ah=Math.min(ah,vv.height)}
+    const so=window.screen&&screen.orientation?screen.orientation.type:'';
+    const coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+    const fixPort=coarse&&/^portrait/.test(so)&&aw>ah&&screen.width>0;
+    if(fixPort){aw=Math.min(aw,screen.width);ah=Math.max(ah,screen.height);
+      bk.style.left='auto';bk.style.right='0';bk.style.width=aw+'px';
+    }else if(bk.style.width){bk.style.left='0';bk.style.right='0';bk.style.width=''}
+    let sp=aw>=900&&aw/ah>1.25,hw,ph;
+    if(sp){hw=Math.round(Math.min(aw/2-16,(ah-12)/1.42));ph=Math.round(Math.min(ah-12,hw*1.5));if(hw<340||hw*2>aw-8)sp=false}
+    if(!sp){if(aw<640){hw=Math.round(aw);ph=Math.round(ah)}else{ph=Math.round(ah-8);hw=Math.round(Math.min(aw,ph/1.35))}}
+    spread=sp;halfW=hw;pageH=ph;pfs=Math.round(S.fs*(halfW<420?1.5:1.7));st.className='stage'+(spread?' sp':' one');st.style.width=(spread?halfW*2:halfW)+'px';st.style.height=pageH+'px';
     if(mb)mb.parentNode.remove();const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0';m.innerHTML=shell(0,'<div class="pgbody"></div>');bk.append(m);mb=m.querySelector('.pgbody');calcLayout()}
   const viewOf=i=>spread?i>>1:i;
   const nextS=()=>{const cs=firstS(cur());for(let s=cs+1;s<=114;s++)if(viewOf(surahStartPage(s))>v)return s;return 0};
@@ -349,9 +361,12 @@ function bookView(P0,tgt,intro){
   $('#sl').onchange=e=>jump(+e.target.value);
   const key=e=>{if(e.key==='ArrowLeft')flip(1);else if(e.key==='ArrowRight')flip(-1)};
   addEventListener('keydown',key);
-  let rt;const rs=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(busy)return;const c=cur();dims();v=viewOf(c);staticRender();zreset(true)},250)};
-  addEventListener('resize',rs);
-  addEventListener('hashchange',()=>{alive=false;if(BK.tok===tok)BK.alive=false;removeEventListener('keydown',key);removeEventListener('resize',rs)},{once:true});
+  let rt,rtries=0;const relayout=()=>{if((busy||fl)&&rtries<16){rtries++;clearTimeout(rt);rt=setTimeout(relayout,160);return}rtries=0;const c=cur();dims();v=viewOf(c);staticRender();zreset(true)};
+  const rs=()=>{rtries=0;clearTimeout(rt);rt=setTimeout(relayout,250)};
+  addEventListener('resize',rs);addEventListener('orientationchange',rs);
+  try{if(window.visualViewport)visualViewport.addEventListener('resize',rs)}catch(_){}
+  let ro=null;if(window.ResizeObserver){let lw=0,lh=0;ro=new ResizeObserver(es=>{const e=es[0];if(!e)return;const w=Math.round(e.contentRect.width),h=Math.round(e.contentRect.height);if(Math.abs(w-lw)<2&&Math.abs(h-lh)<2)return;lw=w;lh=h;rs()});ro.observe(bk)}
+  addEventListener('hashchange',()=>{alive=false;if(BK.tok===tok)BK.alive=false;removeEventListener('keydown',key);removeEventListener('resize',rs);removeEventListener('orientationchange',rs);if(ro)ro.disconnect()},{once:true});
   let cached=!!W100;if(!cached&&document.fonts)document.fonts.load('100px UHafs','بِسۡمِ').then(()=>{if(alive&&!busy&&!fl){cvx=null;spW=0;W100=0;dims();try{localStorage.setItem('qw3',JSON.stringify({k:'h4',v:W100}))}catch(e){}staticRender()}});
   dims();v=viewOf(P0);
   if(tgt){sel=tgt;staticRender('.sel');setTimeout(()=>{if(sel===tgt){sel=null;if(!busy)staticRender()}},2500)}else staticRender();
