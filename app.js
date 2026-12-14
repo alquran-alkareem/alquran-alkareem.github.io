@@ -234,14 +234,14 @@ function bookView(P0,tgt,intro){
   const fsOf=i=>{const hiF=Math.max(9,Math.floor((mb.clientHeight-1)/15/1.38*2)/2);
     const t0=reflow(i).total,Lfull=Math.max(2,15-pageWords(i).banners.reduce((a,b)=>a+(b.r===2?2:1),0));
     const need=t0*Math.min(gfs,hiF)/100/LAW;const Luse=Math.max(2,Math.min(Lfull,Math.round(need)));
-    const rw=reflow(i,Luse);return Math.max(9,Math.floor(Math.min(hiF,LAW*100/Math.max(1,rw.maxW))*2)/2)};
+    const rw=reflow(i,Luse);return Math.max(9,Math.floor(Math.min(hiF,LAW*100*0.972/Math.max(1,rw.maxW))*2)/2)};
   const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-2*PM();const padM=PM();let h='';
     const hiF=Math.max(9,Math.floor((mb.clientHeight-1)/15/1.38*2)/2);
     const t0=reflow(i).total, Lfull=Math.max(2,15-pageWords(i).banners.reduce((a,b)=>a+(b.r===2?2:1),0));
     const need=t0*Math.min(gfs,hiF)/100/LAW;
     const Luse=Math.max(2,Math.min(Lfull,Math.round(need)));
     const rw=reflow(i,Luse);
-    let fs=Math.max(9,Math.floor(Math.min(hiF,LAW*100/Math.max(1,rw.maxW))*2)/2);if(FSOV&&FSOV<fs)fs=FSOV;const rh=rowH;const baseGap=GAPU*fs/100,tatPx=TATU()*fs/100,endPx=ENDU*fs/100;
+    let fs=Math.max(9,Math.floor(Math.min(hiF,LAW*100*0.972/Math.max(1,rw.maxW))*2)/2);if(FSOV&&FSOV<fs)fs=FSOV;const rh=rowH;const baseGap=GAPU*fs/100,tatPx=TATU()*fs/100,endPx=ENDU*fs/100;
     const bnr=s=>`<div class="sh"><div class="cart">سورة ${Q[s-1].n}</div></div>`;
     let LM=1;for(let L=1;L<=15;L++)if(R[L]&&R[L].length)LM=L;
     for(let L=1;L<=LM+2;L++){
@@ -252,7 +252,7 @@ function bookView(P0,tgt,intro){
       let nat=0,ends=0;for(const w of ws){nat+=w.w*fs/100;if(w.last)ends++}
       nat+=Math.max(0,ws.length-1)*baseGap+ends*endPx;
       let gap=baseGap,rem=aw-nat;
-      if(ws.length>1&&rem>0){const gx=Math.min(rem/(ws.length-1),baseGap*1.15);gap=baseGap+gx;rem-=gx*(ws.length-1)}
+      if(ws.length>1&&rem>0){const gx=Math.min(rem/(ws.length-1),baseGap*0.34);gap=baseGap+gx;rem-=gx*(ws.length-1)}
       let tat=0;
       if(false&&rem>0&&tatPx>0){tat=Math.min(60,Math.round(rem/tatPx))}
       const per=tat?Math.floor(tat/ws.length):0,extra=tat?tat%ws.length:0;
