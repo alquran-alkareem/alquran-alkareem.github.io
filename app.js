@@ -80,7 +80,7 @@ function listSurah(s,a){
   // progress tracking
   const els=[...document.querySelectorAll('[data-a]')];
   let tick;
-  addEventListener('scroll',tick=()=>{const y=innerHeight*0.35;let cur=1;for(const el of els){if(el.getBoundingClientRect().top<y)cur=+el.dataset.a;else break}markRead(s,cur);PI.page(pageOfSA(s,cur)+1)},{passive:true});
+  addEventListener('scroll',tick=()=>{const y=innerHeight*0.35;let cur=1;for(const el of els){if(el.getBoundingClientRect().top<y)cur=+el.dataset.a;else break}markRead(s,cur)},{passive:true});
   addEventListener('hashchange',()=>removeEventListener('scroll',tick),{once:true});
   if(a>1){const el=$('#a'+a);if(el){el.classList.add('hl');setTimeout(()=>el.scrollIntoView({block:'center'}),50)}}
   else{scrollTo(0,0);markRead(s,1)}
@@ -172,7 +172,7 @@ function bookView(P0,tgt,intro){
   document.body.classList.add('bookmode');document.body.classList.remove('chrome');
   document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
   document.documentElement.style.setProperty('--nh',$('#nav').offsetHeight+'px');
-  app.innerHTML=`<div class="book" id="bk"><div class="clip"><div class="zw" id="zw"><div class="stage" id="st"></div></div></div><div class="ctl"><div class="r1"><button id="ps" class="sj"></button><span id="lb"></span><button id="ns" class="sj"></button></div><div class="r2"><button id="bp" title="السابق">›</button><input type="range" id="sl" dir="rtl" min="0" max="603" value="0"><button id="bn" title="التالي">‹</button></div></div></div>`;
+  app.innerHTML=`<div class="book" id="bk"><div class="clip"><div class="zw" id="zw"><div class="stage" id="st"></div></div></div><div class="ctl"><div id="pcard" aria-hidden="true"><b></b><span></span></div><div class="r1"><button id="ps" class="sj"></button><span id="lb"></span><button id="ns" class="sj"></button></div><div class="r2"><button id="bp" title="السابق">›</button><input type="range" id="sl" dir="rtl" min="0" max="603" value="0"><button id="bn" title="التالي">‹</button></div></div></div>`;
   head('قراءة القرآن الكريم','','');
   const bk=$('#bk'),st=$('#st');const tok={};BK.tok=tok;BK.alive=true;
   let spread,halfW,pageH,pfs,busy=false,sel=null,playK=null,fl=null,alive=true,mb=null,fsC=new Map();
@@ -241,7 +241,7 @@ function bookView(P0,tgt,intro){
     const nsx=nextS();$('#ns').textContent=nsx?Q[nsx-1].n+' ‹':'';$('#ns').style.visibility=nsx?'visible':'hidden';
     $('#ps').dataset.s=cs-1;$('#ns').dataset.s=nsx;
     const[s,a]=locate(PS[i]);markRead(s,a);history.replaceState(null,'','#/p/'+(i+1));
-    BK.pg=i+1;if(ui.pg!==i){const had=ui.pg!==undefined;ui.pg=i;zreset(true);if(had)PI.page(i+1)}else PI.sync(i+1)
+    BK.pg=i+1;if(ui.pg!==i){ui.pg=i;zreset(true)}
     renderTb();
   }
   function renderTb(){
@@ -252,7 +252,7 @@ function bookView(P0,tgt,intro){
   const ang=(p,k)=>k.dir>0?180*p:k.spread?-180*p:180*(1-p);
   function startFlip(dir){
     const V=spread?Math.ceil(P/2):P;
-    if(busy)return null;const nv=v+dir;if(nv<0||nv>=V)return null;busy=true;paper();PI.page((spread?2*nv:nv)+1);
+    if(busy)return null;const nv=v+dir;if(nv<0||nv>=V)return null;busy=true;paper();
     const k={dir,nv,spread};st.innerHTML='';
     const mk=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
     const slot=(left,h,cls)=>{const e=document.createElement('div');e.className='slot'+(cls||'');e.style.cssText=`left:${left}px;width:${halfW}px`;e.innerHTML=h;st.append(e);return e};
@@ -359,6 +359,22 @@ function bookView(P0,tgt,intro){
   $('#bp').onclick=()=>flip(-1);$('#bn').onclick=()=>flip(1);
   $('#ps').onclick=e=>goSurah(+e.currentTarget.dataset.s);$('#ns').onclick=e=>goSurah(+e.currentTarget.dataset.s);
   $('#sl').onchange=e=>jump(+e.target.value);
+  (function(){
+    const card=$('#pcard'),cn=card.querySelector('b'),cp=card.querySelector('span'),sl=$('#sl'),ctl=$('.ctl');
+    const paintCard=()=>{
+      const v=Math.max(0,Math.min(603,+sl.value||0)),s0=firstS(v);
+      cn.textContent=N(s0)+'. سورة '+Q[s0-1].n;cp.textContent=N(v+1);
+      const ir=sl.getBoundingClientRect(),cr=ctl.getBoundingClientRect(),pad=8,t=v/603;
+      const x=ir.width-pad-t*(ir.width-2*pad);
+      card.style.left=Math.max(70,Math.min(cr.width-70,ir.left-cr.left+x))+'px'};
+    const on=()=>{paintCard();card.classList.add('on')};
+    const off=()=>card.classList.remove('on');
+    sl.addEventListener('pointerdown',on);
+    sl.addEventListener('input',on);
+    sl.addEventListener('keydown',on);
+    sl.addEventListener('change',()=>setTimeout(off,150));
+    addEventListener('pointerup',off);addEventListener('pointercancel',off);
+  })();
   const key=e=>{if(e.key==='ArrowLeft')flip(1);else if(e.key==='ArrowRight')flip(-1)};
   addEventListener('keydown',key);
   let rt,rtries=0;const relayout=()=>{if((busy||fl)&&rtries<16){rtries++;clearTimeout(rt);rt=setTimeout(relayout,160);return}rtries=0;const c=cur();dims();v=viewOf(c);staticRender();zreset(true)};
@@ -505,30 +521,5 @@ fsPaint();
   sync();
 })();
 
-// ===== مؤشر الصفحة: كبسولة فيها رقم الصفحة وشريط بيتمشي مع التمرير =====
-const PI=(function(){
-  const TOT=604;let el=null,num=null,trk=null,fill=null,knob=null,tm=null;
-  function build(){
-    if(el&&el.parentNode)return el;
-    el=document.createElement('div');el.id='pind';el.setAttribute('aria-hidden','true');
-    el.innerHTML='<span class="pid-n"></span><span class="pid-t"><i class="pid-f"></i><b class="pid-k"></b></span>';
-    num=el.querySelector('.pid-n');trk=el.querySelector('.pid-t');fill=el.querySelector('.pid-f');knob=el.querySelector('.pid-k');
-    document.body.appendChild(el);return el}
-  function paint(p,f){
-    const t=Math.max(0,Math.min(1,((p-1)+(f>0?Math.min(f,.999):0))/TOT));
-    const tw=(trk&&trk.clientWidth)||104,pad=7.5,x=pad+t*Math.max(0,tw-2*pad);
-    num.textContent=N(p);fill.style.width=x.toFixed(1)+'px';knob.style.left=x.toFixed(1)+'px'}
-  function hide(){clearTimeout(tm);tm=null;if(el)el.classList.remove('on')}
-  function sync(p){if(el&&el.classList.contains('on')&&p>0&&p<=TOT)paint(p,0)}
-  function page(p,f){
-    if(!(p>0)||p>TOT)return;build();paint(p,f||0);
-    el.classList.add('on');clearTimeout(tm);tm=setTimeout(hide,2000)}
-  document.addEventListener('scroll',function(e){
-    const t=e.target;if(!t||t.nodeType!==1||!t.classList||!t.classList.contains('pgbody'))return;
-    const m=t.scrollHeight-t.clientHeight;if(m<8)return;
-    const p=(window.BK&&BK.pg)||0;if(p)page(p,Math.max(0,Math.min(1,t.scrollTop/m)))},true);
-  addEventListener('hashchange',hide);
-  return {page:page,sync:sync,hide:hide};
-})();
 addEventListener('hashchange',()=>{stop();bkTrack();route()});
 route();
