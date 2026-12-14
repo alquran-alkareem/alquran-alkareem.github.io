@@ -178,7 +178,7 @@ function bookView(P0,tgt,intro){
   let spread,halfW,pageH,pfs,busy=false,sel=null,playK=null,fl=null,alive=true,mb=null,fsC=new Map();
   const firstS=i=>locate(PS[i])[0];
   const lastG=i=>(i+1<P?PS[i+1]:6236+1)-1;
-  let gfs=16,ugfs=16,maxFs=40,rowH=40,W100=0,WMAX=0,winW=0,cvx=null;const isPh=()=>!spread&&halfW<640;const PM=()=>spread?18:isPh()?12:26;const PQ=.6;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
+  let gfs=16,ugfs=16,maxFs=40,rowH=40,W100=0,WMAX=0,winW=0,cvx=null;const isPh=()=>!spread&&halfW<640;const PM=()=>spread?18:isPh()?4:14;const PQ=.6;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
   const mw=t=>{if(!cvx){cvx=document.createElement('canvas').getContext('2d');cvx.font='100px '+getComputedStyle(mb).fontFamily}return cvx.measureText(t).width};
   const pageRows=i=>{const R=Array.from({length:16},()=>[]),bn={};let k=0;const ML=window.ML&&window.ML[i]||[];
     for(let g=PS[i],e=lastG(i);g<=e;g++,k++){const[s,a]=locate(g),t=Q[s-1].v[a-1],ml=ML[k]||'1';const re=/\S+/g;let m,j=0,L=1,first=true;
@@ -187,14 +187,14 @@ function bookView(P0,tgt,intro){
     return{R,bn}};
   let ffam='',spW=0;
   const lineW=ws=>{let n=0,e=0,t='';for(const x of ws){t+=(n?' ':'')+Q[x.s-1].v[x.a-1].slice(x.b0,x.e0);n++;if(x.last)e++}
-    if(!spW)spW=mw(' ');return mw(t)+e*125+Math.max(0,n-1)*Math.max(0,(isPh()?30:36)-spW)};
+    if(!spW)spW=mw(' ');return mw(t)+e*152+Math.max(0,n-1)*Math.max(0,28-spW)};
   try{const c=JSON.parse(localStorage.getItem('qw3')||'null');if(c&&c.k==='h4')W100=c.v}catch(e){}
   const measureW=(q,step)=>{q=q||.95;const st=step||8;const f=[];for(let i=0;i<P;i+=st){const{R}=pageRows(i);for(let L=1;L<=15;L++)if(R[L].length>=4)f.push(lineW(R[L]))}f.sort((x,y)=>x-y);return f[Math.min(f.length-1,Math.floor(f.length*q))]||2600};
   const calcLayout=()=>{const aw=mb.clientWidth-2*PM(),ah=mb.clientHeight;
     if(!WMAX){WMAX=measureW(1,4);
-      const need=Math.round(Math.min(winW||innerWidth,Math.max(pageH/1.35,WMAX*((pageH*.93-1)/22.5)/100+64)));
+      const need=Math.round(Math.min(winW||innerWidth,Math.max(pageH/1.35,WMAX*((pageH*.93-1)/20.7)/100+64)));
       if(Math.abs(need-halfW)>2){dims();return}}
-    const hi=(ah-1)/15/1.5;
+    const hi=(ah-1)/15/1.38;
     gfs=Math.max(9,Math.floor(Math.min(100*aw*.99/Math.max(1,WMAX),hi)*bz()*2)/2);
     ugfs=gfs;maxFs=gfs;rowH=Math.floor((ah-1)/15*100)/100};
   const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-2*PM();const padM=PM();let h='';const skip={};
@@ -210,7 +210,7 @@ function bookView(P0,tgt,intro){
       if(!ws.length){h+=`<div class="ln" style="height:${rh}px"></div>`;continue}
       const lw=lineW(ws);const short=lw*fs/100<.6*aw;
       for(const w of ws){const{s,a}=w;x+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${window.DT?DT(s,a,w.b0,w.e0):DM(Q[s-1].v[a-1].slice(w.b0,w.e0))}${w.last?`<span class="end">${N(a)}</span>`:''}</span>`}
-      h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fs}px;padding:0 ${padM}px;gap:${isPh()?.3:.36}em">${x}</div>`}
+      h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fs}px;padding:0 ${padM}px;gap:.28em;justify-content:${short?'center':'flex-start'}">${x}</div>`}
     return h};
   const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"${isPh()?' style="padding-left:12px;padding-right:12px"':''}><div class="ph"><span>${jzTxt(i)}</span><span>${S0.n}</span></div>${body}<div class="pf">${N(i+1)}</div></div></div>`};
   const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
@@ -225,7 +225,7 @@ function bookView(P0,tgt,intro){
     }else if(bk.style.width){bk.style.left='0';bk.style.right='0';bk.style.width=''}
     winW=aw;let sp=false,hw,ph;
     if(aw<640){hw=Math.round(aw);ph=Math.round(ah)}
-    else{ph=Math.round(ah-8);const need=WMAX?Math.round(WMAX*((ph*.93-1)/22.5)/100+64):0;hw=Math.round(Math.min(aw,Math.max(ph/1.35,need)))}
+    else{ph=Math.round(ah-8);const need=WMAX?Math.round(WMAX*((ph*.93-1)/20.7)/100+64):0;hw=Math.round(Math.min(aw,Math.max(ph/1.35,need)))}
     spread=sp;halfW=hw;pageH=ph;pfs=Math.round(S.fs*(halfW<420?1.5:1.7));st.className='stage'+(spread?' sp':' one');st.style.width=(spread?halfW*2:halfW)+'px';st.style.height=pageH+'px';
     if(mb)mb.parentNode.remove();const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0';m.innerHTML=shell(0,'<div class="pgbody"></div>');bk.append(m);mb=m.querySelector('.pgbody');calcLayout()}
   const viewOf=i=>spread?i>>1:i;
