@@ -174,11 +174,11 @@ function bookView(P0,tgt,intro){
   document.documentElement.style.setProperty('--nh',$('#nav').offsetHeight+'px');
   app.innerHTML=`<div class="book" id="bk"><div class="clip"><div class="zw" id="zw"><div class="stage" id="st"></div></div></div><div class="ctl"><div id="pcard" aria-hidden="true"><b></b><span></span></div><div class="r1"><button id="ps" class="sj"></button><span id="lb"></span><button id="ns" class="sj"></button></div><div class="r2"><button id="bp" title="السابق">›</button><input type="range" id="sl" dir="rtl" min="0" max="603" value="0"><button id="bn" title="التالي">‹</button></div></div></div>`;
   head('قراءة القرآن الكريم','','');
-  const bk=$('#bk'),st=$('#st');const tok={};BK.tok=tok;BK.alive=true;
+  const bk=$('#bk'),st=$('#st'),clipEl=st.parentNode.parentNode;const tok={};BK.tok=tok;BK.alive=true;
   let spread,halfW,pageH,pfs,busy=false,sel=null,playK=null,fl=null,alive=true,mb=null,fsC=new Map();
   const firstS=i=>locate(PS[i])[0];
   const lastG=i=>(i+1<P?PS[i+1]:6236+1)-1;
-  let gfs=16,ugfs=16,maxFs=40,rowH=40,W100=0,cvx=null;const isPh=()=>!spread&&halfW<640;const PM=()=>spread?18:isPh()?12:26;const PQ=.6;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
+  let gfs=16,ugfs=16,maxFs=40,rowH=40,W100=0,cvx=null,lineH=1.5;const isPh=()=>!spread&&halfW<640;const PQ=.6;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
   const mw=t=>{if(!cvx){cvx=document.createElement('canvas').getContext('2d');cvx.font='100px '+getComputedStyle(mb).fontFamily}return cvx.measureText(t).width};
   const pageRows=i=>{const R=Array.from({length:16},()=>[]),bn={};let k=0;const ML=window.ML&&window.ML[i]||[];
     for(let g=PS[i],e=lastG(i);g<=e;g++,k++){const[s,a]=locate(g),t=Q[s-1].v[a-1],ml=ML[k]||'1';const re=/\S+/g;let m,j=0,L=1,first=true;
@@ -187,51 +187,65 @@ function bookView(P0,tgt,intro){
     return{R,bn}};
   let ffam='',spW=0;
   const lineW=ws=>{let n=0,e=0,t='';for(const x of ws){t+=(n?' ':'')+Q[x.s-1].v[x.a-1].slice(x.b0,x.e0);n++;if(x.last)e++}
-    if(!spW)spW=mw(' ');return mw(t)+e*125+Math.max(0,n-1)*Math.max(0,(isPh()?30:36)-spW)};
+    if(!spW)spW=mw(' ');return mw(t)+e*125};
   try{const c=JSON.parse(localStorage.getItem('qw3')||'null');if(c&&c.k==='h4')W100=c.v}catch(e){}
   const measureW=(q)=>{q=q||.95;const f=[];for(let i=0;i<P;i+=8){const{R}=pageRows(i);for(let L=1;L<=15;L++)if(R[L].length>=4)f.push(lineW(R[L]))}f.sort((x,y)=>x-y);return f[Math.min(f.length-1,Math.floor(f.length*q))]||2600};
-  const calcLayout=()=>{const aw=mb.clientWidth-(spread?20:0)-2*PM(),ah=mb.clientHeight;
+  const calcLayout=()=>{const aw=mb.clientWidth,ah=mb.clientHeight;
     if(!W100){W100=measureW()}
-    const hi=ah/15/1.5;let WW=W100;if(isPh()){if(window.__WPk!==W100){window.__WP=measureW(PQ);window.__WPk=W100}WW=window.__WP}gfs=Math.max(9,Math.min(100*aw*.98/WW,hi/1.15));gfs=Math.max(9,Math.floor(gfs*bz()*2)/2);ugfs=Math.max(9,Math.floor(Math.min(gfs,100*aw*.995/MW100)*2)/2);maxFs=Math.max(9,Math.floor(hi/1.15*bz()*2)/2);rowH=Math.min(ah/15,hi*1.5)};
-  const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-(spread?20:0)-2*PM();const padM=PM();let h='';const skip={};
-    let pmw=0;for(let L0=1;L0<=15;L0++){const w0=R[L0];if(w0&&w0.length){const q0=lineW(w0);if(q0>pmw)pmw=q0}}
-    const pfs=pmw?Math.max(9,Math.floor(Math.min(100*aw*.995/pmw,maxFs)*2)/2):ugfs;
-    let LM=15;if(i<2){LM=1;for(let L=1;L<=15;L++)if(R[L].length)LM=L}const rh=i<2?Math.min(rowH*1.35,gfs*3.2):rowH;
+    const fw=100*aw*.985/Math.max(1,W100),fh=ah/15/1.42;
+    let fs=Math.min(fw,fh);
+    fs=Math.max(9,Math.floor(fs*bz()*2)/2);
+    gfs=fs;ugfs=fs;maxFs=fs;
+    let lh=ah/(15*fs);lh=Math.max(1.42,Math.min(2.7,lh));
+    lineH=lh;rowH=fs*lh};
+  const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth;const fs=gfs,rh=rowH;let h='';const skip={};
+    let LM=15;if(i<2){LM=1;for(let L=1;L<=15;L++)if(R[L].length)LM=L}
     for(let L=1;L<=LM;L++){const ws=R[L];let x='';const b=bn[L+1]||null;
       const bnr=(s,r)=>{const S0=Q[s-1];return `<div class="sh"><div class="cart">سورة ${S0.n}</div></div>`};
       if(skip[L])continue;
       // banner rows for the surah that starts on a later line
       const nb=bn[L+1],nb2=bn[L+2];
-      if(nb&&nb.r===1){h+=`<div class="ln bn" style="height:${rh}px">${bnr(nb.s)}</div>`;continue}
-      if(nb2&&nb2.r===2){h+=`<div class="ln bn" style="height:${rh}px">${bnr(nb2.s)}</div>`;continue}
-      if(nb&&nb.r===2){if(L===1&&!ws.length){h+=`<div class="ln bn st" style="height:${rh}px">${bnr(nb.s)}<div class="bsm2">${BSM}</div></div>`;continue}h+=`<div class="ln bn" style="height:${rh}px"><div class="bsm2">${BSM}</div></div>`;continue}
-      if(!ws.length){h+=`<div class="ln" style="height:${rh}px"></div>`;continue}
-      const lw=lineW(ws);const fl2=Math.min(pfs,100*aw*.995/lw);const short=lw*fl2/100<.6*aw;
+      if(nb&&nb.r===1){h+=`<div class="ln bn" style="height:${rh.toFixed(2)}px">${bnr(nb.s)}</div>`;continue}
+      if(nb2&&nb2.r===2){h+=`<div class="ln bn" style="height:${rh.toFixed(2)}px">${bnr(nb2.s)}</div>`;continue}
+      if(nb&&nb.r===2){if(L===1&&!ws.length){h+=`<div class="ln bn st" style="height:${rh.toFixed(2)}px">${bnr(nb.s)}<div class="bsm2">${BSM}</div></div>`;continue}h+=`<div class="ln bn" style="height:${rh.toFixed(2)}px"><div class="bsm2">${BSM}</div></div>`;continue}
+      if(!ws.length){h+=`<div class="ln" style="height:${rh.toFixed(2)}px"></div>`;continue}
+      const lw=lineW(ws);const short=lw*fs/100<.62*aw;
       for(const w of ws){const{s,a}=w;x+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${window.DT?DT(s,a,w.b0,w.e0):DM(Q[s-1].v[a-1].slice(w.b0,w.e0))}${w.last?`<span class="end">${N(a)}</span>`:''}</span>`}
-      h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fl2.toFixed(2)}px;padding:0 ${padM}px;${short?'':'gap:'+(isPh()?.3:.36)+'em'}">${x}</div>`}
+      h+=`<div class="ln${short?' ct':''}" style="height:${rh.toFixed(2)}px;font-size:${fs}px">${x}</div>`}
     return h};
-  const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"${isPh()?' style="padding-left:12px;padding-right:12px"':''}><div class="ph"><span>${jzTxt(i)}</span><span>${S0.n}</span></div>${body}<div class="pf">${N(i+1)}</div></div></div>`};
-  const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
-  function dims(){let aw=innerWidth,ah=innerHeight;
+  const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"><div class="ph"><span>${jzTxt(i)}</span><span>${S0.n}</span></div>${body}<div class="pf">${N(i+1)}</div></div></div>`};
+  const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:${lineH.toFixed(3)}"><div class="wr">${inner(i)}</div></div>`)};
+  function dims(){
+    let aw=innerWidth,ah=innerHeight;
     const vv=window.visualViewport;
     if(vv&&vv.width>0&&vv.height>0){aw=Math.min(aw,vv.width);ah=Math.min(ah,vv.height)}
-    const so=window.screen&&screen.orientation?screen.orientation.type:'';
-    const coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
-    const fixPort=coarse&&/^portrait/.test(so)&&aw>ah&&screen.width>0;
-    if(fixPort){aw=Math.min(aw,screen.width);ah=Math.max(ah,screen.height);
-      bk.style.left='auto';bk.style.right='0';bk.style.width=aw+'px';
-    }else if(bk.style.width){bk.style.left='0';bk.style.right='0';bk.style.width=''}
-    let sp=aw>=900&&aw/ah>1.25,hw,ph;
-    if(sp){hw=Math.round(Math.min(aw/2-16,(ah-12)/1.42));ph=Math.round(Math.min(ah-12,hw*1.5));if(hw<340||hw*2>aw-8)sp=false}
-    if(!sp){if(aw<640){hw=Math.round(aw);ph=Math.round(ah)}else{ph=Math.round(ah-8);hw=Math.round(Math.min(aw,ph/1.35))}}
-    spread=sp;halfW=hw;pageH=ph;pfs=Math.round(S.fs*(halfW<420?1.5:1.7));st.className='stage'+(spread?' sp':' one');st.style.width=(spread?halfW*2:halfW)+'px';st.style.height=pageH+'px';
-    if(mb)mb.parentNode.remove();const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0';m.innerHTML=shell(0,'<div class="pgbody"></div>');bk.append(m);mb=m.querySelector('.pgbody');calcLayout()}
+    const cw=Math.max(200,clipEl.clientWidth||aw),ch=Math.max(160,clipEl.clientHeight||ah);
+    const M=Math.max(4,Math.round(Math.min(cw,ch)*.015));
+    bk.style.setProperty('--pgm',M+'px');
+    const availW=cw-2*M,availH=ch-2*M;
+    const sp=availW/availH>1.05;
+    const hw=sp?Math.floor(availW/2):availW;
+    const ph=availH;
+    spread=sp;halfW=hw;pageH=ph;
+    st.className='stage'+(spread?' sp':' one');
+    st.style.width=(spread?halfW*2:halfW)+'px';st.style.height=pageH+'px';
+    if(mb)mb.parentNode.remove();
+    const m=document.createElement('div');
+    m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;width:'+hw+'px;height:'+ph+'px';
+    m.innerHTML=shell(0,'<div class="pgbody"><div class="wr"></div></div>');
+    bk.append(m);mb=m.querySelector('.pgbody');calcLayout()}
+  const fitLines=root=>{if(!root)return;for(const bd of root.querySelectorAll('.pgbody')){
+    for(const ln of bd.querySelectorAll('.ln')){let fs=parseFloat(ln.style.fontSize)||0;if(!fs)continue;
+      for(let k=0;k<5;k++){const lw=ln.clientWidth||ln.getBoundingClientRect().width;if(!lw)break;
+        let tot=0;for(const c of ln.children)tot+=c.getBoundingClientRect().width;
+        const over=Math.max(ln.scrollWidth,tot);if(over<=lw+.5)break;
+        const nf=fs*(lw-1)/over;if(nf>=fs-.05)break;fs=Math.max(6,nf);ln.style.fontSize=fs.toFixed(2)+'px'}}}};
   const viewOf=i=>spread?i>>1:i;
   const nextS=()=>{const cs=firstS(cur());for(let s=cs+1;s<=114;s++)if(viewOf(surahStartPage(s))>v)return s;return 0};
   const cur=()=>spread?2*v:v;
   function staticRender(focus){
     st.innerHTML=spread?`<div class="slot" style="left:0;width:${halfW}px">${pg(2*v+1)}</div><div class="slot" style="left:${halfW}px;width:${halfW}px">${pg(2*v)}</div><div class="spine"></div>`:`<div class="slot" style="left:0;width:${halfW}px">${pg(v)}</div>`;
-    ui();if(focus){const e=st.querySelector(focus);if(e)e.scrollIntoView({block:'center'})}
+    fitLines(st);ui();if(focus){const e=st.querySelector(focus);if(e)e.scrollIntoView({block:'center'})}
   }
   function ui(){
     const i=cur();$('#lb').textContent=spread?`صفحة ${N(i+1)}${i+2<=P?' – '+N(i+2):''} من ${N(P)}`:`صفحة ${N(i+1)} من ${N(P)}`;
@@ -261,9 +275,11 @@ function bookView(P0,tgt,intro){
       if(dir>0){slot(0,pg(2*nv+1),' under');slot(halfW,pg(2*v));k.under=st.children[0];k.leaf=leaf(0,'100%',pg(2*v+1),pg(2*nv))}
       else{slot(0,pg(2*v+1));slot(halfW,pg(2*nv),' under');k.under=st.children[1];k.leaf=leaf(halfW,'0%',pg(2*v),pg(2*nv+1))}
       st.append(mk('<div class="spine"></div>'));
+      fitLines(st);
     }else{
       if(dir>0){k.under=slot(0,pg(nv),' under');k.leaf=leaf(0,'100%',pg(v),pg(-1))}
       else{k.under=slot(0,pg(v),' under');k.leaf=leaf(0,'100%',pg(nv),pg(-1))}
+      fitLines(st);
     }
     fl=k;setP(0);return k;
   }
