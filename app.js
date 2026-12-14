@@ -178,7 +178,7 @@ function bookView(P0,tgt,intro){
   let spread,halfW,pageH,pfs,busy=false,sel=null,playK=null,fl=null,alive=true,mb=null,fsC=new Map();
   const firstS=i=>locate(PS[i])[0];
   const lastG=i=>(i+1<P?PS[i+1]:6236+1)-1;
-  let gfs=16,ugfs=16,maxFs=40,rowH=40,W100=0,WMAX=0,winW=0,cvx=null,LAW=0,FSOV=0;const isPh=()=>!spread&&halfW<640;const PM=()=>spread?18:isPh()?4:14;const PQ=.6;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
+  let gfs=16,ugfs=16,maxFs=40,rowH=40,W100=0,WMAX=0,winW=0,cvx=null,LAW=0,FSOV=0;const isPh=()=>!spread&&halfW<640;const PM=()=>spread?26:isPh()?10:20;const PQ=.6;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
   const mw=t=>{if(!cvx){cvx=document.createElement('canvas').getContext('2d');cvx.font='100px '+getComputedStyle(mb).fontFamily}return cvx.measureText(t).width};
   // ===== balanced 15-line reflow (measured at 100px font) =====
   const GAPU=28,ENDU=152,TATU=()=>{if(!tatU)tatU=mw('\u0640')||30;return tatU};let tatU=0;
