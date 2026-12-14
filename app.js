@@ -234,7 +234,7 @@ function bookView(P0,tgt,intro){
   const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-2*PM();const padM=PM();let h='';
     const hiF=Math.max(9,Math.floor((mb.clientHeight-1)/15/1.38*2)/2);
     const t0=reflow(i).total, Lfull=Math.max(2,15-pageWords(i).banners.reduce((a,b)=>a+(b.r===2?2:1),0));
-    const need=t0*hiF/100/LAW;
+    const need=t0*Math.min(gfs,hiF)/100/LAW;
     const Luse=Math.max(2,Math.min(Lfull,Math.round(need)));
     const rw=reflow(i,Luse);
     const fs=Math.max(9,Math.floor(Math.min(hiF,LAW*100/Math.max(1,rw.maxW))*2)/2),rh=rowH;const baseGap=GAPU*fs/100,tatPx=TATU()*fs/100,endPx=ENDU*fs/100;
