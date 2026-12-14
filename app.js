@@ -237,7 +237,7 @@ function bookView(P0,tgt,intro){
     const need=t0*Math.min(gfs,hiF)/100/LAW;
     const Luse=Math.max(2,Math.min(Lfull,Math.round(need)));
     const rw=reflow(i,Luse);
-    const fs=Math.max(9,Math.floor(Math.min(gfs,hiF,LAW*100/Math.max(1,rw.maxW))*2)/2),rh=rowH;const baseGap=GAPU*fs/100,tatPx=TATU()*fs/100,endPx=ENDU*fs/100;
+    const fs=Math.max(9,Math.floor(Math.min(hiF,LAW*100/Math.max(1,rw.maxW))*2)/2),rh=rowH;const baseGap=GAPU*fs/100,tatPx=TATU()*fs/100,endPx=ENDU*fs/100;
     const bnr=s=>`<div class="sh"><div class="cart">سورة ${Q[s-1].n}</div></div>`;
     let LM=1;for(let L=1;L<=15;L++)if(R[L]&&R[L].length)LM=L;
     for(let L=1;L<=LM+2;L++){
