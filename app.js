@@ -196,14 +196,15 @@ function bookView(P0,tgt,intro){
     const pw=[0],pe=[0];for(let j=0;j<n;j++){pw.push(pw[j]+words[j].w);pe.push(pe[j]+(words[j].last?1:0))}
     const wid=(a,b)=>(pw[b]-pw[a])+Math.max(0,b-a-1)*GAPU+(pe[b]-pe[a])*ENDU;
     if(n<=L){const lines=[];for(let j=0;j<n;j++)lines.push([j,j+1]);const o={lines,banners,maxW:n?wid(0,n):1,nL:L,total:n?wid(0,n):1};RC.set(i,o);return o}
-    const INF=1e9,dp=[],cut=[];
+    const INF=1e18,dp=[],cut=[],T=wid(0,n)/L;
     for(let k=0;k<=L;k++){dp.push(new Float64Array(n+1).fill(INF));cut.push(new Int32Array(n+1))}
     dp[0][0]=0;
-    for(let k=1;k<=L;k++){const lo=k-1,hi=n-(L-k);for(let b=k;b<=hi;b++){let best=INF,ba=k-1;
-      for(let a=k-1;a<b;a++){const v=dp[k-1][a]>wid(a,b)?dp[k-1][a]:wid(a,b);if(v<best){best=v;ba=a}}
+    for(let k=1;k<=L;k++){const hi=n-(L-k);for(let b=k;b<=hi;b++){let best=INF,ba=k-1;
+      for(let a=k-1;a<b;a++){const w=wid(a,b),d=w-T;const v=dp[k-1][a]+d*d;if(v<best){best=v;ba=a}}
       dp[k][b]=best;cut[k][b]=ba}}
     const lines=[];let b=n;for(let k=L;k>=1;k--){const a=cut[k][b];lines.unshift([a,b]);b=a}
-    const o={lines,banners,maxW:dp[L][n],nL:L,total:wid(0,n)};RC.set(i,o);return o};
+    let mx=0;for(const [a1,b1] of lines){const w=wid(a1,b1);if(w>mx)mx=w}
+    const o={lines,banners,maxW:mx,nL:L,total:wid(0,n)};RC.set(i,o);return o};
   // kashida (tatweel) insertion into rendered word html
   const JOINERS={};('بتثجحخسشصضطظعغفقكلمنهيئ').split('').forEach(c=>JOINERS[c]=1);
   const isBase=c=>{const u=c.charCodeAt(0);return !(u>=0x064B&&u<=0x065F)&&u!==0x0670&&u!==0x0640&&!(u>=0x06D6&&u<=0x06ED)&&!(u>=0x0610&&u<=0x061A)&&!(u>=0x08D3&&u<=0x08FF)&&u!==0x0653&&u!==0x0654&&u!==0x0655};
@@ -234,14 +235,14 @@ function bookView(P0,tgt,intro){
   const fsOf=i=>{const hiF=Math.max(9,Math.floor((mb.clientHeight-1)/15/1.38*2)/2);
     const t0=reflow(i).total,Lfull=Math.max(2,15-pageWords(i).banners.reduce((a,b)=>a+(b.r===2?2:1),0));
     const need=t0*Math.min(gfs,hiF)/100/LAW;const Luse=Math.max(2,Math.min(Lfull,Math.round(need)));
-    const rw=reflow(i,Luse);return Math.max(9,Math.floor(Math.min(hiF,LAW*100*0.972/Math.max(1,rw.maxW))*2)/2)};
+    const rw=reflow(i,Luse);return Math.max(9,Math.floor(Math.min(hiF,LAW*100*0.985/Math.max(1,rw.maxW))*2)/2)};
   const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-2*PM();const padM=PM();let h='';
     const hiF=Math.max(9,Math.floor((mb.clientHeight-1)/15/1.38*2)/2);
     const t0=reflow(i).total, Lfull=Math.max(2,15-pageWords(i).banners.reduce((a,b)=>a+(b.r===2?2:1),0));
     const need=t0*Math.min(gfs,hiF)/100/LAW;
     const Luse=Math.max(2,Math.min(Lfull,Math.round(need)));
     const rw=reflow(i,Luse);
-    let fs=Math.max(9,Math.floor(Math.min(hiF,LAW*100*0.972/Math.max(1,rw.maxW))*2)/2);if(FSOV&&FSOV<fs)fs=FSOV;const rh=rowH;const baseGap=GAPU*fs/100,tatPx=TATU()*fs/100,endPx=ENDU*fs/100;
+    let fs=Math.max(9,Math.floor(Math.min(hiF,LAW*100*0.985/Math.max(1,rw.maxW))*2)/2);if(FSOV&&FSOV<fs)fs=FSOV;const rh=rowH;const baseGap=GAPU*fs/100,tatPx=TATU()*fs/100,endPx=ENDU*fs/100;
     const bnr=s=>`<div class="sh"><div class="cart">سورة ${Q[s-1].n}</div></div>`;
     let LM=1;for(let L=1;L<=15;L++)if(R[L]&&R[L].length)LM=L;
     for(let L=1;L<=LM+2;L++){
