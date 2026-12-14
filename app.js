@@ -254,7 +254,7 @@ function bookView(P0,tgt,intro){
       let gap=baseGap,rem=aw-nat;
       if(ws.length>1&&rem>0){const gx=Math.min(rem/(ws.length-1),baseGap*1.15);gap=baseGap+gx;rem-=gx*(ws.length-1)}
       let tat=0;
-      if(rem>0&&tatPx>0){tat=Math.min(60,Math.round(rem/tatPx))}
+      if(false&&rem>0&&tatPx>0){tat=Math.min(60,Math.round(rem/tatPx))}
       const per=tat?Math.floor(tat/ws.length):0,extra=tat?tat%ws.length:0;
       let x='';
       for(let q=0;q<ws.length;q++){const w=ws[q];const{s,a}=w;
