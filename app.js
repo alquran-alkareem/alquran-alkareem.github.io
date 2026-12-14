@@ -178,7 +178,7 @@ function bookView(P0,tgt,intro){
   let spread,halfW,pageH,pfs,busy=false,sel=null,playK=null,fl=null,alive=true,mb=null,fsC=new Map();
   const firstS=i=>locate(PS[i])[0];
   const lastG=i=>(i+1<P?PS[i+1]:6236+1)-1;
-  let gfs=16,ugfs=16,maxFs=40,rowH=40,W100=0,WMAX=0,winW=0,cvx=null,LAW=0;const isPh=()=>!spread&&halfW<640;const PM=()=>spread?18:isPh()?4:14;const PQ=.6;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
+  let gfs=16,ugfs=16,maxFs=40,rowH=40,W100=0,WMAX=0,winW=0,cvx=null,LAW=0,FSOV=0;const isPh=()=>!spread&&halfW<640;const PM=()=>spread?18:isPh()?4:14;const PQ=.6;const bz=()=>Math.max(.7,Math.min(1,+S.bz||1));
   const mw=t=>{if(!cvx){cvx=document.createElement('canvas').getContext('2d');cvx.font='100px '+getComputedStyle(mb).fontFamily}return cvx.measureText(t).width};
   // ===== balanced 15-line reflow (measured at 100px font) =====
   const GAPU=28,ENDU=152,TATU=()=>{if(!tatU)tatU=mw('\u0640')||30;return tatU};let tatU=0;
@@ -231,13 +231,17 @@ function bookView(P0,tgt,intro){
     const hi=(ah-1)/15/1.38;
     gfs=Math.max(9,Math.floor(Math.min(100*aw*15/28000,hi)*bz()*2)/2);
     ugfs=gfs;maxFs=gfs;rowH=Math.floor((ah-1)/15*100)/100};
+  const fsOf=i=>{const hiF=Math.max(9,Math.floor((mb.clientHeight-1)/15/1.38*2)/2);
+    const t0=reflow(i).total,Lfull=Math.max(2,15-pageWords(i).banners.reduce((a,b)=>a+(b.r===2?2:1),0));
+    const need=t0*Math.min(gfs,hiF)/100/LAW;const Luse=Math.max(2,Math.min(Lfull,Math.round(need)));
+    const rw=reflow(i,Luse);return Math.max(9,Math.floor(Math.min(hiF,LAW*100/Math.max(1,rw.maxW))*2)/2)};
   const inner=i=>{const{R,bn}=pageRows(i);const aw=mb.clientWidth-2*PM();const padM=PM();let h='';
     const hiF=Math.max(9,Math.floor((mb.clientHeight-1)/15/1.38*2)/2);
     const t0=reflow(i).total, Lfull=Math.max(2,15-pageWords(i).banners.reduce((a,b)=>a+(b.r===2?2:1),0));
     const need=t0*Math.min(gfs,hiF)/100/LAW;
     const Luse=Math.max(2,Math.min(Lfull,Math.round(need)));
     const rw=reflow(i,Luse);
-    const fs=Math.max(9,Math.floor(Math.min(hiF,LAW*100/Math.max(1,rw.maxW))*2)/2),rh=rowH;const baseGap=GAPU*fs/100,tatPx=TATU()*fs/100,endPx=ENDU*fs/100;
+    let fs=Math.max(9,Math.floor(Math.min(hiF,LAW*100/Math.max(1,rw.maxW))*2)/2);if(FSOV&&FSOV<fs)fs=FSOV;const rh=rowH;const baseGap=GAPU*fs/100,tatPx=TATU()*fs/100,endPx=ENDU*fs/100;
     const bnr=s=>`<div class="sh"><div class="cart">سورة ${Q[s-1].n}</div></div>`;
     let LM=1;for(let L=1;L<=15;L++)if(R[L]&&R[L].length)LM=L;
     for(let L=1;L<=LM+2;L++){
@@ -273,13 +277,16 @@ function bookView(P0,tgt,intro){
     }else if(bk.style.width){bk.style.left='0';bk.style.right='0';bk.style.width=''}
     winW=aw;let sp=false,hw,ph;
     if(aw<640){hw=Math.round(aw);ph=Math.round(ah)}
-    else{ph=Math.round(ah-8);hw=Math.round(Math.min(aw,Math.max(420,ph*0.775)))}
+    else{ph=Math.round(ah-8);
+      if(aw>=940&&aw>ah){sp=true;hw=Math.round(Math.min(ph*0.775,(aw-24)/2))}
+      else hw=Math.round(Math.min(aw,Math.max(420,ph*0.775)))}
     spread=sp;halfW=hw;pageH=ph;pfs=Math.round(S.fs*(halfW<420?1.5:1.7));st.className='stage'+(spread?' sp':' one');st.style.width=(spread?halfW*2:halfW)+'px';st.style.height=pageH+'px';
     if(mb)mb.parentNode.remove();const m=document.createElement('div');m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0';m.innerHTML=shell(0,'<div class="pgbody"></div>');bk.append(m);mb=m.querySelector('.pgbody');calcLayout()}
   const viewOf=i=>spread?i>>1:i;
   const nextS=()=>{const cs=firstS(cur());for(let s=cs+1;s<=114;s++)if(viewOf(surahStartPage(s))>v)return s;return 0};
   const cur=()=>spread?2*v:v;
   function staticRender(focus){
+    FSOV=spread?Math.min(fsOf(2*v),fsOf(2*v+1)):0;
     st.innerHTML=spread?`<div class="slot" style="left:0;width:${halfW}px">${pg(2*v+1)}</div><div class="slot" style="left:${halfW}px;width:${halfW}px">${pg(2*v)}</div><div class="spine"></div>`:`<div class="slot" style="left:0;width:${halfW}px">${pg(v)}</div>`;
     ui();if(focus){const e=st.querySelector(focus);if(e)e.scrollIntoView({block:'center'})}
   }
