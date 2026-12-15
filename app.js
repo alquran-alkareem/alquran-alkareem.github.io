@@ -71,7 +71,8 @@ function home(){
    +'<a class="cta" href="#/p/'+(has?lp:1)+'">'+(has?'متابعة القراءة':'ابدأ القراءة')+ic('play')+'</a>'
    +'<div class="hmstats"><span><b>'+N(streak())+'</b> يوم متتالي</span><span><b>'+N(days.length)+'</b> يوم قراءة</span><span><b>'+N(bms.length+pbs.length)+'</b> علامة</span></div>'
    +'</div><div class="tiles">'+tiles.map(t=>'<a href="'+t[0]+'">'+ic(t[1])+t[2]+'</a>').join('')+(()=>{const k=khGet();const c=k?khCount(k):0;const sub=k?('٪'+N(Math.round(c/604*100))+' · '+N(604-c)+' صفحة فاضلة'):'حدّد وردك اليومي';return '<a class="wide" href="#/kh">'+ic('bookmark')+'الختمة<span class="sub">'+sub+'</span></a>'})()+'</div>'
-   +'<div class="hmfoot">كتاب الله .. نور لحياتك</div>';
+   +'<div class="hmfoot">كتاب الله .. نور لحياتك</div><button class="fblink" type="button" id="fbhome">'+FB_TXT+'</button>';
+  const fbh=$('#fbhome');if(fbh)fbh.onclick=fbOpen;
 }
 function surahs(){
   setNav('home');head('فهرس السور','114 سورة · 6236 آية');
@@ -676,6 +677,60 @@ function checkUpdate(cb){
     });
   }).catch(function(){cb('error')});
 }
+const FB_TG='+201558822483';
+const FB_TXT='لتقديم الاقتراحات أو حل مشكلة في الموقع اضغط هنا';
+let fbType='اقتراح';
+function fbCss(){
+  if(document.getElementById('fbcss'))return;
+  const s=document.createElement('style');s.id='fbcss';
+  s.textContent='.fbovl{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(3,14,10,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:0 0 env(safe-area-inset-bottom)}'
+  +'.fbovl.on{display:flex}'
+  +'.fbd{width:100%;max-width:460px;margin:0 10px 12px;border-radius:24px;padding:16px;background-image:linear-gradient(180deg,rgba(24,40,33,.97),rgba(9,21,16,.98));border:1px solid rgba(216,178,94,.4);box-shadow:0 18px 50px rgba(0,0,0,.55)}'
+  +'.fbh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}'
+  +'.fbh b{font-family:var(--q);font-weight:400;font-size:20px;color:#f4e5bb}'
+  +'.fbh button{width:34px;height:34px;padding:0;border-radius:12px;font-size:14px;color:#f4e5bb;background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(216,178,94,.35)}'
+  +'.fbp{font-size:12px;color:#9fb3a8;margin-bottom:10px}'
+  +'.fbd .seg2{margin-bottom:10px}'
+  +'.fbd textarea{width:100%;min-height:104px;resize:vertical;border-radius:14px;padding:12px;font:inherit;font-size:14px;color:#eaf1ec;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18)}'
+  +'.fbd .savebtn{margin-top:10px}.fbd .cta2{margin-top:8px}'
+  +'.fblink{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 14px 14px;padding:13px 12px;border-radius:999px;text-align:center;font:700 12.5px/1.4 "Segoe UI",Tahoma,sans-serif;color:#eaf1ec;background-image:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}'
+  +'body:not(.dark) .fblink{color:#16241d;background-image:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.72));border-color:rgba(176,138,62,.4)}';
+  document.head.appendChild(s);
+}
+function fbBuild(){
+  fbCss();
+  const d=document.createElement('div');d.className='fbovl';d.id='fbovl';
+  d.innerHTML='<div class="fbd"><div class="fbh"><b>تواصل معنا</b><button type="button" id="fbx" aria-label="إغلاق">✕</button></div>'
+   +'<div class="fbp">'+FB_TXT+'</div>'
+   +'<div class="seg2" id="fbt"><button type="button" data-v="اقتراح" class="on">اقتراح</button><button type="button" data-v="مشكلة">مشكلة</button></div>'
+   +'<textarea id="fbmsg" placeholder="اكتب رسالتك هنا…"></textarea>'
+   +'<button class="savebtn" type="button" id="fbsend">إرسال على تليجرام</button>'
+   +'<button class="cta2" type="button" id="fbcopy">نسخ النص بدل الإرسال</button></div>';
+  document.body.appendChild(d);
+  const close=()=>d.classList.remove('on');
+  d.addEventListener('click',e=>{if(e.target===d)close()});
+  $('#fbx').onclick=close;
+  $('#fbt').onclick=e=>{const b=e.target.closest('button');if(!b)return;fbType=b.dataset.v;[].forEach.call($('#fbt').children,x=>x.classList.toggle('on',x===b))};
+  $('#fbsend').onclick=()=>{
+    const t=($('#fbmsg').value||'').trim();
+    if(!t){toast('اكتب رسالتك الأول');return}
+    const body='['+fbType+'] من موقع القرآن الكريم:\n'+t;
+    try{if(navigator.clipboard)navigator.clipboard.writeText(body)}catch(e){}
+    const url='https://t.me/'+FB_TG+'?text='+encodeURIComponent(body);
+    let w=null;try{w=window.open(url,'_blank')}catch(e){}
+    if(!w){try{location.href=url}catch(e){}}
+    toast('لو تليجرام مفتحش، النص اتنسخ — ابعته على ٠١٥٥٨٨٢٢٤٨٣');
+    close();
+  };
+  $('#fbcopy').onclick=()=>{
+    const t=($('#fbmsg').value||'').trim();
+    if(!t){toast('اكتب رسالتك الأول');return}
+    const body='['+fbType+'] من موقع القرآن الكريم:\n'+t;
+    if(navigator.clipboard)navigator.clipboard.writeText(body).then(()=>toast('تم نسخ الرسالة'),()=>toast('تعذر النسخ'));
+    else toast('تعذر النسخ');
+  };
+}
+function fbOpen(){ if(!document.getElementById('fbovl'))fbBuild(); document.getElementById('fbovl').classList.add('on') }
 function buildDrawer(){
   const L=$('#dwl');if(!L)return;
   const lp=last?pageOfSA(last.s,last.a)+1:1;
@@ -694,12 +749,13 @@ function buildDrawer(){
    +btn('grid','تبديل العرض: صفحات / آية بآية','dmd')
    +btn('stop','إيقاف التلاوة','dstop')
    +'<button class="mi" type="button" data-fs><i class="ic">'+ic('expand')+'</i>ملء الشاشة</button>'
-   +'</div>';
+   +'</div><button class="mi fbbtn" type="button" id="fbbtn" style="margin-top:10px"><i class="ic">'+ic('info')+'</i>'+FB_TXT+'</button>';
 }
 // ===== side menu =====
 (function(){
   const dw=$('#dw'),ov=$('#ov');
   buildDrawer();
+  const fbd=$('#fbbtn');if(fbd)fbd.onclick=()=>{close();fbOpen()};
   const close=()=>{dw.classList.remove('open');ov.classList.remove('open')};
   function open(){
     const b=$('#dbk');
