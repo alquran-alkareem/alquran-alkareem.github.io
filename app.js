@@ -891,3 +891,49 @@ fsPaint();
 
 addEventListener('hashchange',()=>{if(S.stops!==false)stop();bkTrack();route()});
 route();
+
+;(function(){
+  if(window.__pwaInit)return; window.__pwaInit=1;
+  var KEY='qpwa',defer=null,shown=false,el=null;
+  function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}}
+  function snoozed(){try{return Date.now()<(+localStorage.getItem(KEY)||0)}catch(e){return false}}
+  function snooze(d){try{localStorage.setItem(KEY,String(Date.now()+d*864e5))}catch(e){}}
+  function css(){if(document.getElementById('pwacss'))return;var s=document.createElement('style');s.id='pwacss';
+   s.textContent='#pwab{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;display:none;align-items:center;gap:10px;padding:10px 12px;border-radius:20px;'
+   +'background-image:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.84));border:1px solid rgba(255,255,255,.92);'
+   +'box-shadow:0 0 0 1px rgba(216,178,94,.5),0 14px 34px rgba(0,0,0,.34),inset 0 1px 0 #fff;'
+   +'-webkit-backdrop-filter:blur(22px) saturate(1.5) brightness(1.16);backdrop-filter:blur(22px) saturate(1.5) brightness(1.16);'
+   +'transform:translateY(140%);transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .3s;opacity:0}'
+   +'#pwab.on{display:flex;transform:translateY(0);opacity:1}'
+   +'#pwab .pi{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;color:#0e4a37;background-image:linear-gradient(180deg,rgba(216,178,94,.42),rgba(216,178,94,.20));border:1px solid rgba(216,178,94,.45)}'
+   +'#pwab .pi svg{width:22px;height:22px}'
+   +'#pwab .pt{flex:1;min-width:0;text-align:right}'
+   +'#pwab .pt b{display:block;font-family:var(--q);font-weight:400;font-size:15.5px;color:#0e4a37;line-height:1.5}'
+   +'#pwab .pt small{display:block;font-size:11px;color:#41544a;line-height:1.45;margin-top:1px}'
+   +'#pwab .pgo{flex:none;padding:9px 16px;border-radius:999px;border:0;font:800 13px/1 "Segoe UI",Tahoma,sans-serif;color:#0b2b21;'
+   +'background-image:linear-gradient(180deg,#f6d489,#e0b252);box-shadow:0 6px 16px rgba(216,178,94,.45),inset 0 1px 0 rgba(255,255,255,.7);cursor:pointer}'
+   +'#pwab .px{flex:none;width:30px;height:30px;padding:0;border-radius:10px;border:1px solid rgba(0,0,0,.10);background:rgba(255,255,255,.5);color:#12332a;font-size:13px;line-height:1;cursor:pointer}';
+   document.head.appendChild(s)}
+  function hide(){if(el){el.classList.remove('on');setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el);el=null},340)}shown=false}
+  function build(){if(el)return el;css();
+   el=document.createElement('div');el.id='pwab';el.setAttribute('role','dialog');el.setAttribute('aria-label','تثبيت التطبيق');
+   el.innerHTML='<div class="pi">'+(typeof ic==='function'?ic('book'):'')+'</div>'
+    +'<div class="pt"><b>ثبّت التطبيق على شاشتك</b><small>يفتح بدون إنترنت ويشتغل أسرع</small></div>'
+    +'<button class="pgo" type="button">تثبيت</button><button class="px" type="button" aria-label="إغلاق">✕</button>';
+   document.body.appendChild(el);
+   el.querySelector('.px').addEventListener('click',function(){snooze(7);hide()});
+   el.querySelector('.pgo').addEventListener('click',function(){
+     snooze(30);
+     if(defer&&defer.prompt){try{defer.prompt();defer.userChoice&&defer.userChoice.then(function(){hide()}).catch(function(){hide()})}catch(e){hide()}}
+     else hide();
+     defer=null;
+   });
+   return el}
+  function show(){if(shown||standalone()||snoozed())return false;var e=build();if(!e)return false;shown=true;snooze(7);
+   requestAnimationFrame(function(){requestAnimationFrame(function(){e.classList.add('on')})});return true}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();defer=e;
+   var h=location.hash;if(!h||h==='#/'||h==='#')setTimeout(show,4200)});
+  addEventListener('appinstalled',function(){snooze(365);hide()});
+  window.__pwaBanner=function(){defer=defer||{prompt:function(){}};return show()};
+  window.__pwaHide=hide;
+})();
