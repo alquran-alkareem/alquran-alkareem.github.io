@@ -347,82 +347,6 @@ function locate(g){let lo=0,hi=113;while(lo<hi){const m=(lo+hi+1)>>1;if(OFF[m]<g
 function pageOfG(g){let lo=0,hi=603;while(lo<hi){const m=(lo+hi+1)>>1;if(PS[m]<=g)lo=m;else hi=m-1}return lo}
 const pageOfSA=(s,a)=>pageOfG(gid(s,a));
 const surahStartPage=s=>pageOfG(gid(s,1));
-// ===== QPC mushaf text pages (per-page fonts + code_v2) =====
-const QP={api:'https://api.quran.com/api/v4/verses/by_page/',
-  f:'https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p',
-  D:new Map(),W:new Map(),F:new Set(),R:new Set(),bad:new Set(),pf:new Map(),pq:new Map(),st:null,
-  face(p){if(this.F.has(p))return;this.F.add(p);
-    if(!this.st){this.st=document.createElement('style');this.st.id='qpcf';document.head.appendChild(this.st)}
-    this.st.appendChild(document.createTextNode('@font-face{font-family:qpc-p'+p+';src:url('+this.f+p+'.woff2) format("woff2");font-display:block}'))},
-  data(p){
-    if(this.D.has(p))return Promise.resolve(this.D.get(p));
-    if(this.pf.has(p))return this.pf.get(p);
-    const pr=fetch(this.api+p+'?words=true&word_fields=line_number,code_v2').then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(j=>{
-      const lines=[];for(let k=0;k<15;k++)lines.push([]);const hdr={};
-      (j.verses||[]).forEach(v=>{
-        const kk=(v.verse_key||'0:0').split(':');const s=+kk[0]||0,a=+kk[1]||0;if(!s||!a)return;
-        let first=-1;
-        (v.words||[]).forEach(w=>{
-          const ln=Math.min(14,Math.max(0,(+w.line_number||1)-1));if(first<0)first=ln;
-          lines[ln].push({c:w.code_v2||'',s:s,a:a,e:w.char_type_name==='end'});
-        });
-        if(a===1&&s>1&&first>0){const hl=s===9?first-1:first-2;if(hl>=0)hdr[hl]=s}
-      });
-      const d={p:p,lines:lines,hdr:hdr};this.D.set(p,d);this.pf.delete(p);return d;
-    }).catch(e=>{this.pf.delete(p);throw e});
-    this.pf.set(p,pr);return pr},
-  prep(p){
-    if(p<1||p>604||this.bad.has(p))return Promise.resolve(false);
-    if(this.R.has(p))return Promise.resolve(true);
-    if(this.pq.has(p))return this.pq.get(p);
-    const pr=this.data(p).then(d=>{
-      this.face(p);
-      const sm=(d.lines[0][0]||d.lines[1][0]||d.lines[2][0]||{c:''}).c||'';
-      const ld=(document.fonts&&document.fonts.load)?document.fonts.load('100px qpc-p'+p,sm).catch(()=>{}):Promise.resolve();
-      return ld.then(()=>{this.measure(p,d);this.R.add(p);this.pq.delete(p);return true});
-    }).catch(()=>{this.bad.add(p);this.pq.delete(p);return false});
-    this.pq.set(p,pr);return pr},
-  measure(p,d){
-    if(this.W.has(p))return this.W.get(p);
-    const box=document.createElement('div');
-    box.style.cssText='position:absolute;left:-99999px;top:0;visibility:hidden;font-size:100px;font-family:qpc-p'+p+',serif;line-height:1;white-space:nowrap';
-    const ra=[],rb=[];
-    for(let k=0;k<15;k++){const ln=d.lines[k]||[];
-      const a=document.createElement('div');a.style.cssText='display:block;white-space:nowrap;width:max-content';
-      const b=document.createElement('div');b.style.cssText='display:block;white-space:nowrap;width:max-content';
-      a.textContent=ln.map(w=>w.c).join(' ');b.textContent=ln.map(w=>w.c).join('');
-      box.appendChild(a);box.appendChild(b);ra.push(a);rb.push(b)}
-    document.body.appendChild(box);
-    const ws=ra.map(e=>e.getBoundingClientRect().width),wj=rb.map(e=>e.getBoundingClientRect().width);
-    box.parentNode.removeChild(box);
-    const m={ws:ws,wj:wj,max:Math.max(1,...ws)};this.W.set(p,m);return m},
-  body(i,aw,ah){
-    const p=i+1,d=this.D.get(p),m=this.W.get(p);
-    if(!d||!m||!aw||!ah)return null;
-    const fs=Math.min(aw*100/m.max,ah/(15*1.66));
-    const lh=Math.min(ah/15,fs*1.78);
-    const fam='qpc-p'+p;
-    let h='<div class="pgbody pgt" data-qp="'+p+'"><div class="qpb" style="height:'+Math.round(lh*15)+'px">';
-    for(let k=0;k<15;k++){
-      const ln=d.lines[k]||[],hd=d.hdr[k];
-      if(hd){
-        h+='<div class="qln qbn" style="height:'+lh.toFixed(2)+'px;font-size:'+fs.toFixed(2)+'px"><span class="cart">سورة '+Q[hd-1].n+'</span></div>';
-        continue}
-      if(k>0&&d.hdr[k-1]&&d.hdr[k-1]!==9){
-        h+='<div class="qln qbs" style="height:'+lh.toFixed(2)+'px;font-size:'+(fs*0.94).toFixed(2)+'px">'+BSM+'</div>';
-        continue}
-      if(!ln.length){h+='<div class="qln" style="height:'+lh.toFixed(2)+'px"></div>';continue}
-      const n=ln.length,nat=m.ws[k]*fs/100,sumW=m.wj[k]*fs/100;
-      const sp=n>1?Math.max(0,(nat-sumW)/(n-1)):0;
-      const just=nat>aw*0.92&&n>1;
-      const gap=just?0:sp;
-      h+='<div class="qln'+(just?' j':'')+'" style="height:'+lh.toFixed(2)+'px;font-size:'+fs.toFixed(2)+'px;font-family:'+fam+';gap:'+gap.toFixed(2)+'px">';
-      for(let q=0;q<ln.length;q++){const w=ln[q];
-        h+='<span class="v'+(w.e?' qe':'')+'" data-s="'+w.s+'" data-a="'+w.a+'">'+w.c+'</span>'}
-      h+='</div>';
-    }
-    return h+'</div></div>'}};
-
 function bookView(P0,tgt,intro){
   stop();setNav('home');
   const P=604,MW100=2256.3;let v=0;
@@ -443,7 +367,7 @@ function bookView(P0,tgt,intro){
   const pageWords=i=>{let c=PC.get(i);if(c)return c;const words=[],banners=[];
     for(let g=PS[i],e=lastG(i);g<=e;g++){const[s,a]=locate(g);const t=Q[s-1].v[a-1];const re=/\S+/g;let m,first=true;
       while((m=re.exec(t))){words.push({s,a,b0:m.index,e0:m.index+m[0].length,w:mw(m[0]),last:false});
-        if(first&&a===1&&g>PS[i])banners.push({at:words.length-1,s,r:(s!==1&&s!==9)?2:1});first=false}
+        if(first&&a===1&&(g>PS[i]||g===PS[i]))banners.push({at:words.length-1,s,r:(s!==1&&s!==9)?2:1});first=false}
       if(words.length)words[words.length-1].last=true}
     c={words,banners};PC.set(i,c);return c};
   const RC=new Map();
@@ -452,16 +376,33 @@ function bookView(P0,tgt,intro){
     const L=Math.max(2,Math.min(L0||(15-rows),Math.max(2,n)));
     const pw=[0],pe=[0];for(let j=0;j<n;j++){pw.push(pw[j]+words[j].w);pe.push(pe[j]+(words[j].last?1:0))}
     const wid=(a,b)=>(pw[b]-pw[a])+Math.max(0,b-a-1)*GAPU+(pe[b]-pe[a])*ENDU;
-    if(n<=L){const lines=[];for(let j=0;j<n;j++)lines.push([j,j+1]);const o={lines,banners,maxW:n?wid(0,n):1,nL:L,total:n?wid(0,n):1};RC.set(i,o);return o}
-    const INF=1e18,dp=[],cut=[],T=wid(0,n)/L;
-    for(let k=0;k<=L;k++){dp.push(new Float64Array(n+1).fill(INF));cut.push(new Int32Array(n+1))}
-    dp[0][0]=0;
-    for(let k=1;k<=L;k++){const hi=n-(L-k);for(let b=k;b<=hi;b++){let best=INF,ba=k-1;
-      for(let a=k-1;a<b;a++){const w=wid(a,b),d=w-T;const v=dp[k-1][a]+d*d;if(v<best){best=v;ba=a}}
-      dp[k][b]=best;cut[k][b]=ba}}
-    const lines=[];let b=n;for(let k=L;k>=1;k--){const a=cut[k][b];lines.unshift([a,b]);b=a}
+    const segs=[],cuts=[];let st=0;
+    for(const b of banners){const cut=b.at;if(cut>st){cuts.push(b);segs.push([st,cut]);st=cut}}
+    if(st<n||!segs.length)segs.push([st,n]);
+    const lead=(banners.length&&banners[0].at<=0)?banners[0]:null;
+    const dpSeg=(a0,b0,Ln)=>{const m=b0-a0;if(m<=Ln){const r=[];for(let j=a0;j<b0;j++)r.push([j,j+1]);return r}
+      const INF=1e18,dp=[],cut=[],T=wid(a0,b0)/Ln;
+      for(let k=0;k<=Ln;k++){dp.push(new Float64Array(m+1).fill(INF));cut.push(new Int32Array(m+1))}
+      dp[0][0]=0;
+      for(let k=1;k<=Ln;k++){const hi=m-(Ln-k);for(let b=k;b<=hi;b++){let best=INF,ba=k-1;
+        for(let a=k-1;a<b;a++){const w=wid(a0+a,a0+b),d=w-T;const v=dp[k-1][a]+d*d;if(v<best){best=v;ba=a}}
+        dp[k][b]=best;cut[k][b]=ba}}
+      const r=[];let b=m;for(let k=Ln;k>=1;k--){const aa=cut[k][b];r.unshift([a0+aa,a0+b]);b=aa}
+      return r};
+    const totw=segs.map(sg=>wid(sg[0],sg[1]));
+    const sum=totw.reduce((x,y)=>x+y,0)||1;
+    const alloc=totw.map(w=>Math.max(1,Math.round(L*w/sum)));
+    let diff=L-alloc.reduce((x,y)=>x+y,0);
+    for(let k=0;diff!==0&&k<400;k++){
+      if(diff>0){let bi=0;for(let q=1;q<alloc.length;q++)if(alloc[q]<alloc[bi])bi=q;alloc[bi]++;diff--}
+      else{let bi=-1;for(let q=0;q<alloc.length;q++)if(alloc[q]>1&&(bi<0||alloc[q]>alloc[bi]))bi=q;if(bi<0)break;alloc[bi]--;diff++}}
+    const lines=[],bAfter={};
+    if(lead)bAfter[0]=lead;
+    segs.forEach((sg,k)=>{if(k>0&&cuts[k-1])bAfter[lines.length]=cuts[k-1];
+      const part=dpSeg(sg[0],sg[1],Math.max(1,Math.min(alloc[k],sg[1]-sg[0])));
+      for(const L2 of part)lines.push(L2)});
     let mx=0;for(const [a1,b1] of lines){const w=wid(a1,b1);if(w>mx)mx=w}
-    const o={lines,banners,maxW:mx,nL:L,total:wid(0,n)};RC.set(i,o);return o};
+    const o={lines,banners,bAfter,maxW:mx,nL:L,total:wid(0,n)};RC.set(i,o);return o};
   // kashida (tatweel) insertion into rendered word html
   const JOINERS={};('بتثجحخسشصضطظعغفقكلمنهيئ').split('').forEach(c=>JOINERS[c]=1);
   const isBase=c=>{const u=c.charCodeAt(0);return !(u>=0x064B&&u<=0x065F)&&u!==0x0670&&u!==0x0640&&!(u>=0x06D6&&u<=0x06ED)&&!(u>=0x0610&&u<=0x061A)&&!(u>=0x08D3&&u<=0x08FF)&&u!==0x0653&&u!==0x0654&&u!==0x0655};
@@ -474,9 +415,9 @@ function bookView(P0,tgt,intro){
     for(let i=0;i<txt.length-1;i++){if(JOINERS[txt[i]]&&isBase(txt[i+1])){pos=map[i]+1;break}}
     if(pos<0)return html;
     return html.slice(0,pos)+'\u0640'.repeat(k)+html.slice(pos)};
-  const pageRows=i=>{const rr=reflow(i);const lines=rr.lines,banners=rr.banners.slice();const R={},bn={};let k=1;
+  const pageRows=i=>{const rr=reflow(i);const lines=rr.lines,bAfter=rr.bAfter||{};const R={},bn={};let k=1;
     for(let j=0;j<lines.length;j++){
-      while(banners.length&&banners.some(b=>b.at>=lines[j][0]&&b.at<lines[j][1])){const b=banners.shift();bn[k]=b}
+      if(bAfter[j])bn[k]=bAfter[j];
       const ws=[];for(let q=lines[j][0];q<lines[j][1];q++)ws.push(pageWords(i).words[q]);
       R[k++]=ws}
     return{R,bn}};
@@ -504,7 +445,7 @@ function bookView(P0,tgt,intro){
     let LM=1;for(let L=1;L<=15;L++)if(R[L]&&R[L].length)LM=L;
     for(let L=1;L<=LM+2;L++){
       const nb=bn[L];
-      if(nb){if(L===1&&nb.r===2){h+=`<div class="ln bn st" style="height:${rh}px">${bnr(nb.s)}<div class="bsm2">${BSM}</div></div>`}
+      if(nb){if(false){}
         else{h+=`<div class="ln bn" style="height:${rh}px">${bnr(nb.s)}</div>`;if(nb.r===2)h+=`<div class="ln bn" style="height:${rh}px"><div class="bsm2">${BSM}</div></div>`}}
       const ws=R[L];if(!ws||!ws.length)continue;
       let nat=0,ends=0;for(const w of ws){nat+=w.w*fs/100;if(w.last)ends++}
@@ -523,20 +464,7 @@ function bookView(P0,tgt,intro){
       h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fs}px;padding:0 ${padM}px;justify-content:${short?'center':'flex-start'}"><div style="display:flex;gap:${gap.toFixed(2)}px;width:max-content;transform-origin:100% 50%">${x}</div></div>`}
     return h};
   const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"${isPh()?' style="padding-left:8px;padding-right:8px"':''}><div class="ph"><span>${S0.n}</span><span>${jzTxt(i)}</span></div>${body}<div class="pf"><span style="display:inline-block;min-width:2.4em;padding:1px 8px;border:1px solid var(--gold);border-radius:20px;box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px var(--gold)">${N(i+1)}</span></div></div></div>`};
-  const pgSrc=i=>'https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-madani-cdn@main/'+(document.body.classList.contains('dark')?'dark':'light')+'/p'+(i+1)+'.png';
-  const pgImgBody=i=>`<div class="pgbody pgimg" style="padding:0;background:transparent"><img class="pim" src="${pgSrc(i)}" alt="صفحة ${N(i+1)}" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain"></div>`;
-  const qpBodyFor=i=>QP.body(i,mb?mb.clientWidth:0,mb?mb.clientHeight:0);
-  const qpSwap=j=>{if(!alive)return;const els=st.querySelectorAll('.pgbody.pgt[data-qp="'+(j+1)+'"]');if(!els.length)return;
-    const b=qpBodyFor(j)||(QP.bad.has(j+1)?pgImgBody(j):null);if(!b)return;
-    for(let q=0;q<els.length;q++){const el=els[q];if(el.parentNode)el.outerHTML=b}};
-  const qpPre=j=>{if(j<0||j>=P)return;QP.prep(j+1).then(()=>qpSwap(j))};
-  const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;
-    qpPre(i);qpPre(i+1);qpPre(i-1);qpPre(i+2);
-    const b=qpBodyFor(i);
-    if(b)return shell(i,b);
-    if(QP.bad.has(i+1))return shell(i,pgImgBody(i));
-    return shell(i,`<div class="pgbody pgt" data-qp="${i+1}"><div class="qpwait"><i></i></div></div>`)};
-
+  const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
   function dims(){let aw=innerWidth,ah=innerHeight;
     const vv=window.visualViewport;
     if(vv&&vv.width>0&&vv.height>0){aw=Math.min(aw,vv.width);ah=Math.min(ah,vv.height)}
@@ -568,7 +496,7 @@ function bookView(P0,tgt,intro){
     }
   }
   function staticRender(focus){
-    FSOV=0;
+    FSOV=spread?Math.min(fsOf(2*v),fsOf(2*v+1)):0;
     st.innerHTML=spread?`<div class="slot" style="left:0;width:${halfW}px">${pg(2*v+1)}</div><div class="slot" style="left:${halfW}px;width:${halfW}px">${pg(2*v)}</div><div class="spine"></div>`:`<div class="slot" style="left:0;width:${halfW}px">${pg(v)}</div>`;
     fitLines();ui();if(focus){const e=st.querySelector(focus);if(e)e.scrollIntoView({block:'center'})}
   }
