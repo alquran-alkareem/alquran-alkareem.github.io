@@ -764,12 +764,13 @@ function buildDrawer(){
    +item('#/search','search','بحث')
    +item('#/bm','star','العلامات')
    +item('#/set','gear','الإعدادات')
+   +btn('info','نصائح','fbbtn')
    +'</div><div class="dwsep"></div><div class="dwlist">'
    +btn('refresh','التحقق من التحديثات','dupd')
    +btn('grid','تبديل العرض: صفحات / آية بآية','dmd')
    +btn('stop','إيقاف التلاوة','dstop')
    +'<button class="mi" type="button" data-fs><i class="ic">'+ic('expand')+'</i>ملء الشاشة</button>'
-   +'</div><button class="mi fbbtn" type="button" id="fbbtn" style="margin-top:10px"><i class="ic">'+ic('info')+'</i>'+FB_TXT+'</button>';
+   +'</div>';
 }
 // ===== side menu =====
 (function(){
