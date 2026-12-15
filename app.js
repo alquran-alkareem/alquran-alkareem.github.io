@@ -464,7 +464,59 @@ function bookView(P0,tgt,intro){
       h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fs}px;padding:0 ${padM}px;justify-content:${short?'center':'flex-start'}"><div style="display:flex;gap:${gap.toFixed(2)}px;width:max-content;transform-origin:100% 50%">${x}</div></div>`}
     return h};
   const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"${isPh()?' style="padding-left:8px;padding-right:8px"':''}><div class="ph"><span>${S0.n}</span><span>${jzTxt(i)}</span></div>${body}<div class="pf"><span style="display:inline-block;min-width:2.4em;padding:1px 8px;border:1px solid var(--gold);border-radius:20px;box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px var(--gold)">${N(i+1)}</span></div></div></div>`};
-  const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
+  const PGW=new Map(),PGM=new Map();
+  const pgWords=i=>{let c=PGM.get(i);if(c)return c;
+    const ws=[],starts=[];
+    for(let g=PS[i],e=lastG(i);g<=e;g++){const[s,a]=locate(g);const t=Q[s-1].v[a-1];
+      const re=/\S+/g;let m;const arr=[];while((m=re.exec(t)))arr.push({b0:m.index,e0:m.index+m[0].length});
+      if(a===1)starts.push({at:ws.length,s:s});
+      for(let q=0;q<arr.length;q++)ws.push({s:s,a:a,b0:arr[q].b0,e0:arr[q].e0,last:q===arr.length-1})}
+    const box=document.createElement('div');
+    box.style.cssText='position:absolute;left:-99999px;top:0;visibility:hidden;font-size:100px;line-height:1;white-space:nowrap;font-family:"UHafs","AmiriQ",serif';
+    const sps=[];
+    for(const w of ws){const el=document.createElement('span');el.style.cssText='display:inline-block;white-space:pre';
+      el.textContent=DM(Q[w.s-1].v[w.a-1].slice(w.b0,w.e0));box.appendChild(el);sps.push(el)}
+    const so=document.createElement('span');so.style.cssText='display:inline-block;white-space:pre';so.textContent=' ';
+    const eo=document.createElement('div');eo.style.cssText='display:block;width:max-content;white-space:nowrap';
+    eo.innerHTML='<span class="end">١</span>'.repeat(10);
+    box.appendChild(eo);box.appendChild(so);document.body.appendChild(box);
+    const wid=sps.map(e=>e.getBoundingClientRect().width);
+    const endW=eo.getBoundingClientRect().width/10,spaceW=so.getBoundingClientRect().width;
+    box.parentNode.removeChild(box);
+    const o={ws:ws,wid:wid,starts:starts,end:endW,space:spaceW};PGM.set(i,o);return o};
+  const pgPack=(o,fs,AW)=>{const sp=Math.max(o.space*fs/100,fs*0.10);const items=[];
+    let cur=[],curW=0;
+    const close=()=>{if(cur.length){items.push({t:'ln',ws:cur,w:curW});cur=[];curW=0}};
+    const st={};for(const s of o.starts)st[s.at]=s.s;
+    for(let k=0;k<o.ws.length;k++){const w=o.ws[k];
+      if(st[k]!==undefined){close();items.push({t:'bn',s:st[k]});
+        if(st[k]!==1&&st[k]!==9)items.push({t:'bsm'})}
+      const ww=o.wid[k]*fs/100+(w.last?o.end*fs/100:0);
+      if(!cur.length){cur=[w];curW=ww}
+      else if(curW+sp+ww>AW){close();cur=[w];curW=ww}
+      else{cur.push(w);curW+=sp+ww}}
+    close();return items};
+  const pgTextBody=i=>{const o=pgWords(i);
+    const aw=mb?mb.clientWidth:0,ah=mb?mb.clientHeight:0;if(!aw||!ah)return null;
+    const AW=aw-2;let fs=9,items=pgPack(o,9,AW),lh=Math.min(ah/15,ah/Math.max(1,items.length));
+    for(let f=72;f>=9;f-=0.5){const it=pgPack(o,f,AW),n=Math.max(1,it.length);
+      if(n<=15&&f<=(ah/n)/1.62){fs=f;items=it;lh=ah/n;break}}
+    const sp=Math.max(o.space*fs/100,fs*0.10);
+    let h='<div class="pgbody qpg" data-pg="'+(i+1)+'"><div class="qpw">';
+    for(let idx=0;idx<items.length;idx++){const it=items[idx];
+      if(it.t==='bn'){h+='<div class="ln bn" data-ql="1" style="height:'+lh.toFixed(2)+'px;font-size:'+fs.toFixed(2)+'px"><div class="sh"><div class="cart">سورة '+Q[it.s-1].n+'</div></div></div>';continue}
+      if(it.t==='bsm'){h+='<div class="ln bn" data-ql="1" style="height:'+lh.toFixed(2)+'px;font-size:'+(fs*0.9).toFixed(2)+'px"><div class="bsm2">'+BSM+'</div></div>';continue}
+      const n=it.ws.length,lastLine=(idx===items.length-1),rem=AW-it.w;
+      let gsp=sp,cls=' ct';
+      if(n>1&&!lastLine&&rem>0){gsp=sp+rem/(n-1);cls=' j'}
+      h+='<div class="ln'+cls+'" data-ql="1" style="height:'+lh.toFixed(2)+'px;font-size:'+fs.toFixed(2)+'px;gap:'+gsp.toFixed(2)+'px">';
+      for(const w of it.ws){
+        let html=window.DT?DT(w.s,w.a,w.b0,w.e0):DM(Q[w.s-1].v[w.a-1].slice(w.b0,w.e0));
+        h+='<span class="v'+(isBm(w.s,w.a)?' bm':'')+(sel&&sel.s===w.s&&sel.a===w.a?' sel':'')+(playK&&playK.s===w.s&&playK.a===w.a?' vpl':'')+'" data-s="'+w.s+'" data-a="'+w.a+'">'+html+(w.last?'<span class="end">'+N(w.a)+'</span>':'')+'</span>'}
+      h+='</div>'}
+    return h+'</div></div>'};
+  const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,pgTextBody(i)||'<div class="pgbody"></div>')};
+
   function dims(){let aw=innerWidth,ah=innerHeight;
     const vv=window.visualViewport;
     if(vv&&vv.width>0&&vv.height>0){aw=Math.min(aw,vv.width);ah=Math.min(ah,vv.height)}
@@ -489,6 +541,7 @@ function bookView(P0,tgt,intro){
   function fitLines(){
     for(const ln of st.querySelectorAll('.ln')){
       const w=ln.firstElementChild;
+      if(ln.dataset&&ln.dataset.ql)continue;
       if(!w||ln.classList.contains('ct')||ln.classList.contains('bn'))continue;
       const pad=parseFloat(getComputedStyle(ln).paddingLeft)||0;
       const avail=ln.clientWidth-2*pad,nat=w.offsetWidth;
@@ -496,7 +549,7 @@ function bookView(P0,tgt,intro){
     }
   }
   function staticRender(focus){
-    FSOV=spread?Math.min(fsOf(2*v),fsOf(2*v+1)):0;
+    FSOV=0;
     st.innerHTML=spread?`<div class="slot" style="left:0;width:${halfW}px">${pg(2*v+1)}</div><div class="slot" style="left:${halfW}px;width:${halfW}px">${pg(2*v)}</div><div class="spine"></div>`:`<div class="slot" style="left:0;width:${halfW}px">${pg(v)}</div>`;
     fitLines();ui();if(focus){const e=st.querySelector(focus);if(e)e.scrollIntoView({block:'center'})}
   }
@@ -651,7 +704,7 @@ function bookView(P0,tgt,intro){
   try{if(window.visualViewport)visualViewport.addEventListener('resize',rs)}catch(_){}
   let ro=null;if(window.ResizeObserver){let lw=0,lh=0;ro=new ResizeObserver(es=>{const e=es[0];if(!e)return;const w=Math.round(e.contentRect.width),h=Math.round(e.contentRect.height);if(Math.abs(w-lw)<2&&Math.abs(h-lh)<2)return;lw=w;lh=h;rs()});ro.observe(bk)}
   addEventListener('hashchange',()=>{alive=false;if(BK.tok===tok)BK.alive=false;removeEventListener('keydown',key);removeEventListener('resize',rs);removeEventListener('orientationchange',rs);if(ro)ro.disconnect()},{once:true});
-  if(document.fonts)document.fonts.load('100px UHafs','بِسۡمِ').then(()=>{if(alive&&!busy&&!fl){cvx=null;spW=0;W100=0;WMAX=0;dims();try{localStorage.setItem('qw3',JSON.stringify({k:'h4',v:W100}))}catch(e){}staticRender()}});
+  if(document.fonts)document.fonts.load('100px UHafs','بِسۡمِ').then(()=>{PGW.clear();PGM.clear();if(alive&&!busy&&!fl){cvx=null;spW=0;W100=0;WMAX=0;dims();try{localStorage.setItem('qw3',JSON.stringify({k:'h4',v:W100}))}catch(e){}staticRender()}});
   dims();v=viewOf(P0);
   if(tgt){sel=tgt;staticRender('.sel');setTimeout(()=>{if(sel===tgt){sel=null;if(!busy)staticRender()}},2500)}else staticRender();
   if(intro){const c=document.createElement('div');c.className='cover';const S0=Q[firstS(P0)-1];c.innerHTML=`<i></i><b>سورة ${S0.n}</b><small>${N(S0.v.length)} آية</small>`;st.append(c);setTimeout(()=>c.remove(),1400)}

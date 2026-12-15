@@ -726,6 +726,13 @@ body.dark .qpo{background:rgba(0,0,0,.55)!important}
 html.ovlock,body.ovlock{overflow:hidden!important;overscroll-behavior:none!important}
 .qpo{touch-action:none;overscroll-behavior:contain}
 #tb,.toast,.ovl,.setcard,.khcard{overscroll-behavior:contain}
+/* mushaf page block (line map) */
+.qpg{display:flex!important;flex-direction:column!important;justify-content:center!important;padding:0!important;overflow:hidden}
+.qpg .qpw{width:100%;display:flex;flex-direction:column;justify-content:center}
+.qpg .ln{width:100%;display:flex!important;align-items:center;white-space:nowrap;box-sizing:border-box}
+.qpg .ln.j{justify-content:flex-start}
+.qpg .ln.ct{justify-content:center}
+.qpg .ln>*{flex:0 0 auto}
 /* drawer contrast (dark) */
 body.dark #dw{color:#e8f0ea}
 body.dark #dw .dwhd b,body.dark #dw .sec,body.dark #dw .cred,body.dark #dw .two button,body.dark #dw .pj input,body.dark #dw .pj button{color:#e8f0ea!important}
