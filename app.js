@@ -58,7 +58,27 @@ aa:'<path d="M3.4 19.4l4.4-12.8 4.4 12.8M5.3 15.1h5"/><path d="M14.4 19.4l3-8.4 
 hash:'<path d="M9.6 3.4 7.4 20.6M16.6 3.4l-2.2 17.2M3.4 8.6h17.2M3 15.4h17.2"/>',
 save:'<path d="M5 3.6h10.6L19.4 7.4V20.4H5z"/><path d="M8.4 3.6v5.8h6.2V3.6"/><rect x="8.4" y="13.4" width="7.2" height="5.6" rx="1"/>',
 trash:'<path d="M4.5 7h15M9.5 7V4.6h5V7M6.6 7l.9 13h9l.9-13"/>'};
-const ic=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(IC[k]||'')+'</svg>';
+const FIC={
+home:'<path d="M12 3 2.6 11.3h3.1V21h4.6v-5.6h3.4V21h4.6v-9.7h3.1z"/>',
+book:'<path d="M12 6.3C10.2 4.7 7.6 4.1 4.4 4.3v13.9c3.2-.2 5.8.4 7.6 2 1.8-1.6 4.4-2.2 7.6-2V4.3c-3.2-.2-5.8.4-7.6 2z"/>',
+list:'<path d="M8.4 5.6h12.2v2.2H8.4zM8.4 10.9h12.2v2.2H8.4zM8.4 16.2h12.2v2.2H8.4z"/><circle cx="3.9" cy="6.7" r="1.5"/><circle cx="3.9" cy="12" r="1.5"/><circle cx="3.9" cy="17.3" r="1.5"/>',
+beads:'<circle cx="12" cy="3.9" r="1.7"/><circle cx="17.7" cy="6.3" r="1.5"/><circle cx="20.1" cy="12" r="1.5"/><circle cx="17.7" cy="17.7" r="1.5"/><circle cx="12" cy="20.1" r="1.5"/><circle cx="6.3" cy="17.7" r="1.5"/><circle cx="3.9" cy="12" r="1.5"/><circle cx="6.3" cy="6.3" r="1.5"/>',
+search:'<circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.3 15.3 21 21l-1.7 1.7-5.7-5.7z"/>',
+star:'<path d="M12 3.2 14.9 9l6.4.9-4.6 4.5 1.1 6.3L12 17.7 6.2 20.7l1.1-6.3L2.7 9.9 9.1 9z"/>',
+bookmark:'<path d="M6.2 3h11.6v18l-5.8-4.4L6.2 21z"/>',
+gear:'<path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm9.4 4.9-2 .5a7.7 7.7 0 0 1-.8 2l1.2 1.7-2.1 2.1-1.7-1.2a7.7 7.7 0 0 1-2 .8l-.5 2h-3l-.5-2a7.7 7.7 0 0 1-2-.8l-1.7 1.2-2.1-2.1 1.2-1.7a7.7 7.7 0 0 1-.8-2l-2-.5v-3l2-.5a7.7 7.7 0 0 1 .8-2L3.1 8.3l2.1-2.1 1.7 1.2a7.7 7.7 0 0 1 2-.8l.5-2h3l.5 2a7.7 7.7 0 0 1 2 .8l1.7-1.2 2.1 2.1-1.2 1.7a7.7 7.7 0 0 1 .8 2l2 .5z"/>',
+refresh:'<path d="M12 5V2.2L7.4 6.1 12 10V7.2a5 5 0 1 1-5 5H4.2a7.8 7.8 0 1 0 7.8-7.2z"/>',
+grid:'<rect x="3.4" y="3.4" width="7.4" height="7.4" rx="1.8"/><rect x="13.2" y="3.4" width="7.4" height="7.4" rx="1.8"/><rect x="3.4" y="13.2" width="7.4" height="7.4" rx="1.8"/><rect x="13.2" y="13.2" width="7.4" height="7.4" rx="1.8"/>',
+stop:'<rect x="6" y="6" width="12" height="12" rx="2.4"/>',
+expand:'<path d="M3.6 3.6h6.2L3.6 9.8zM20.4 3.6v6.2h-6.2zM3.6 20.4v-6.2l6.2 6.2zM20.4 20.4h-6.2l6.2-6.2z"/>',
+info:'<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-1.1 4.3h2.2v2.3h-2.2zm0 3.7h2.2v6.2h-2.2z"/>',
+play:'<path d="M8.4 5.4 19 12 8.4 18.6z"/>',
+monitor:'<rect x="2.8" y="3.8" width="18.4" height="12.4" rx="2.2"/><rect x="8.2" y="18" width="7.6" height="2.2" rx="1.1"/>',
+hash:'<path d="M9.1 3h2.2l-.5 4.4h3.1l.5-4.4h2.2l-.5 4.4h3.3v2.2h-3.6l-.4 3.4h3.4v2.2h-3.7l-.5 4.3h-2.2l.5-4.3h-3.1l-.5 4.3H7.1l.5-4.3H4.3v-2.2h3.6l.4-3.4H4.9V7.4h3.7zm1.9 6.6-.4 3.4h3.1l.4-3.4z"/>',
+save:'<path d="M5 3.2h10.9L19.4 6.7V20.8H5z"/>',
+trash:'<path d="M9.4 3.4h5.2v2.2H9.4zM4.2 6.6h15.6v2.1H4.2zm2 3.2h11.6l-1 11.2H7.2z"/>'
+};
+const ic=k=>FIC[k]?('<svg viewBox="0 0 24 24" fill="currentColor" stroke="none">'+FIC[k]+'</svg>'):('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(IC[k]||'')+'</svg>');
 function home(){
   setNav('home');head('قراءة القرآن الكريم','');
   document.body.classList.add('homeview');
