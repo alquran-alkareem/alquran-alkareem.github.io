@@ -726,6 +726,18 @@ body.dark .qpo{background:rgba(0,0,0,.55)!important}
 html.ovlock,body.ovlock{overflow:hidden!important;overscroll-behavior:none!important}
 .qpo{touch-action:none;overscroll-behavior:contain}
 #tb,.toast,.ovl,.setcard,.khcard{overscroll-behavior:contain}
+/* drawer contrast (dark) */
+body.dark #dw{color:#e8f0ea}
+body.dark #dw .dwhd b,body.dark #dw .sec,body.dark #dw .cred,body.dark #dw .two button,body.dark #dw .pj input,body.dark #dw .pj button{color:#e8f0ea!important}
+body.dark #dw .sec{color:#cfe0d6!important}
+body.dark #dw .mi,body.dark #dw a.mi:link,body.dark #dw a.mi:visited{color:#e8f0ea!important;border-bottom:1px solid rgba(216,178,94,.16)!important}
+body.dark #dw .mi .ic,body.dark #dw .dwhd svg{color:#d8b25e!important}
+body.dark #dw .mi .ic svg{fill:currentColor}
+body:not(.dark) #dw .mi,body:not(.dark) #dw a.mi:link,body:not(.dark) #dw a.mi:visited{color:#0e3a2c!important}
+body:not(.dark) #dw .mi .ic,body:not(.dark) #dw .dwhd svg{color:#0e3a2c!important}
+#dw .mi.on{background:rgba(255,255,255,.12)!important;border:1px solid rgba(216,178,94,.6)!important;border-radius:12px!important}
+body:not(.dark) #dw .mi.on{background:rgba(14,58,44,.10)!important;border-color:rgba(176,138,62,.55)!important}
+#dw .mi.on .ic{color:#d8b25e!important}
 header,.ovl,.drw,.drw a.mi,.drw button.mi,.lastcard,.tiles a,.setcard,.srow,.backpill,.seg2,.inp,.mi,.savebtn,.toast,.navr a,.pbi,.res,.item,.row,.stat,.hero,.ay,.dk,.fblink,.fbbtn,.khcard,.hmchip,.ctl>.r1,.ctl>.r2{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style><script>(function(){var b=document.body,de=document.documentElement;
 function sync(){var d=document.getElementById('dw');var on=!!(d&&d.classList.contains('open'));

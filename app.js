@@ -836,6 +836,9 @@ function buildDrawer(){
       $('#dfm').onclick=()=>fz(-.06);$('#dfp').onclick=()=>fz(.06);
     }else b.innerHTML='';
     const mp=$('#dmp');if(mp)mp.href='#/p/'+(last?pageOfSA(last.s,last.a)+1:1);
+    try{const H=location.hash||'#/';dw.querySelectorAll('a.mi').forEach(a=>{const h=a.getAttribute('href')||'';let on=false;
+      if(h==='#/')on=(H==='#/'||H===''||H==='#');else if(h.indexOf('#/p/')===0)on=(H.indexOf('#/p/')===0);else on=(H.indexOf(h)===0);
+      a.classList.toggle('on',on)})}catch(e){}
     dw.classList.add('open');ov.classList.add('open');
   }
   $('#mb').onclick=open;ov.onclick=close;
