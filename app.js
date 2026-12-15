@@ -253,7 +253,7 @@ function bookView(P0,tgt,intro){
       let nat=0,ends=0;for(const w of ws){nat+=w.w*fs/100;if(w.last)ends++}
       nat+=Math.max(0,ws.length-1)*baseGap+ends*endPx;
       let gap=baseGap,rem=aw-nat;
-      if(ws.length>1&&rem>0){const gx=Math.min(rem/(ws.length-1),baseGap*0.55);gap=baseGap+gx;rem-=gx*(ws.length-1)}
+      if(ws.length>1&&rem>0&&aw/nat>1.18){const gx=Math.min(rem/(ws.length-1),baseGap*0.5);gap=baseGap+gx;rem-=gx*(ws.length-1)}
       let tat=0;
       if(false&&rem>0&&tatPx>0){tat=Math.min(60,Math.round(rem/tatPx))}
       const per=tat?Math.floor(tat/ws.length):0,extra=tat?tat%ws.length:0;
@@ -263,7 +263,8 @@ function bookView(P0,tgt,intro){
         const k=(q<extra?per+1:per);if(k>0)html=kash(html,k);
         x+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${html}${w.last?`<span class="end">${N(a)}</span>`:''}</span>`}
       const short=nat<0.62*aw;
-      h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fs}px;padding:0 ${padM}px;gap:${gap.toFixed(2)}px;justify-content:${short?'center':'flex-start'}">${x}</div>`}
+      const kf=short?1:Math.max(1,Math.min(1.18,aw/Math.max(1,nat)));
+      h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fs}px;padding:0 ${padM}px;justify-content:${short?'center':'flex-start'}"><div style="display:flex;gap:${gap.toFixed(2)}px;width:max-content;transform:scaleX(${kf.toFixed(4)});transform-origin:100% 50%">${x}</div></div>`}
     return h};
   const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"${isPh()?' style="padding-left:8px;padding-right:8px"':''}><div class="ph"><span>${S0.n}</span><span>${jzTxt(i)}</span></div>${body}<div class="pf"><span style="display:inline-block;min-width:2.4em;padding:1px 8px;border:1px solid var(--gold);border-radius:20px;box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px var(--gold)">${N(i+1)}</span></div></div></div>`};
   const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
