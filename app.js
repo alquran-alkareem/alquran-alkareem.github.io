@@ -218,19 +218,6 @@ function settings(){
   $('#svb').onclick=()=>{saveS();theme();toast('تم حفظ الإعدادات')};
   $('#clr').onclick=e=>{if(e.target.dataset.s){bms=[];pbs=[];last=null;days=[];put('qbm',bms);put('qpb',pbs);put('qlast',null);put('qdays',days);toast('تم مسح البيانات');settings()}else{e.target.dataset.s=1;e.target.textContent='تأكيد المسح؟'}};
 }
-function about(){
-  setNav('');head('حول الصفحة','');
-  document.body.classList.add('setview');
-  const row=(icon,t,d)=>'<div class="srow"><div class="sl">'+ic(icon)+'<div><span>'+t+'</span><span class="sd">'+d+'</span></div></div></div>';
-  app.innerHTML='<div class="setbar"><a class="backpill" href="#/">'+ic('home')+'العودة إلى الصفحة الرئيسية</a><div class="sett">'+ic('info')+'<b>حول الصفحة</b></div></div>'
-   +'<div class="setcard"><div class="bism"><i></i>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ<i></i></div>'
-   +row('book','النص القرآني','المصحف العثماني برواية حفص عن عاصم — مشروع Tanzil')
-   +row('head','التلاوات','تسجيلات صوتية من شبكة islamic.network، ستة قرّاء')
-   +row('list','المحتوى','١١٤ سورة · ٦٠٤ صفحة · ٦٢٣٦ آية · فهرس وبحث وعلامات وأذكار')
-   +row('expand','العمل دون إنترنت','الصفحات تُحفظ في الجهاز بعد أول زيارة، والتلاوة تحتاج اتصالًا')
-   +row('save','خصوصيتك','العلامات والإعدادات وتقدم القراءة محفوظة في متصفحك فقط، ولا تُرسل لأي جهة')
-   +'<div class="hmfoot">كتاب الله .. نور لحياتك</div></div>';
-}
 const kd=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const kdParse=s=>new Date(s+'T00:00:00');
 const khGet=()=>get('qkh',null);
@@ -345,7 +332,6 @@ function route(){
   if(h==='#/bm')return bm();
   if(h==='#/surahs')return surahs();
   if(h==='#/set')return settings();
-  if(h==='#/about')return about();
   if(h==='#/kh')return khatma();
   home();
 }
@@ -751,6 +737,48 @@ function fbBuild(){
   };
 }
 function fbOpen(){ if(!document.getElementById('fbovl'))fbBuild(); document.getElementById('fbovl').classList.add('on') }
+
+function tipsCss(){
+  if(document.getElementById('tpcss'))return;
+  const s=document.createElement('style');s.id='tpcss';
+  s.textContent='.tpovl{position:fixed;inset:0;z-index:61;display:none;align-items:flex-end;justify-content:center;background:rgba(3,14,10,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:0 0 env(safe-area-inset-bottom)}'
+   +'.tpovl.on{display:flex}'
+   +'.tpd{width:100%;max-width:520px;max-height:86vh;display:flex;flex-direction:column;border-radius:22px 22px 0 0;background:linear-gradient(180deg,#fff,#f5faf7);color:#0e3a2c;box-shadow:0 -14px 40px rgba(0,0,0,.35)}'
+   +'.tph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid rgba(14,58,44,.10)}'
+   +'.tph b{font-size:18px;color:#0e3a2c}'
+   +'.tph button{border:0;background:rgba(14,58,44,.08);color:#0e3a2c;width:34px;height:34px;border-radius:12px;font-size:15px;line-height:1}'
+   +'.tpb{padding:4px 14px 8px;overflow:auto;-webkit-overflow-scrolling:touch}'
+   +'.tpi{display:flex;gap:12px;align-items:flex-start;padding:13px 6px;border-bottom:1px solid rgba(14,58,44,.07)}'
+   +'.tpi:last-child{border-bottom:0}'
+   +'.tpi .n{flex:0 0 30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:700 13px/1 "Segoe UI",Tahoma,sans-serif;color:#0e3a2c;background:linear-gradient(180deg,#f4e5bb,#d8b25e)}'
+   +'.tpi .tx{flex:1;min-width:0}'
+   +'.tpi .tx b{display:block;font-size:15px;color:#0e3a2c;margin:0 0 4px}'
+   +'.tpi .tx span{font-size:13.5px;line-height:1.8;color:#3c5b50}'
+   +'.tpf{padding:8px 18px calc(18px + env(safe-area-inset-bottom))}'
+   +'.tpf button{width:100%;border:1px solid rgba(176,138,62,.45);background:#fff;color:#0e3a2c;border-radius:14px;padding:12px;font:700 14px/1.2 inherit}'
+  ;document.head.appendChild(s);
+}
+const TIPS=[
+ ['علامة عند الآية','اضغط النجمة اللي تحت زرار القراءة، أو النجمة في شريط المصحف، لحفظ الآية أو الصفحة في «العلامات» والرجوع لها في أي وقت.'],
+ ['وردك اليومي','من زرار «الختمة» في الصفحة الرئيسية حدّد وردك اليومي، والموقع يحسب لك الصفحات اللي خلّصتها.'],
+ ['بحث في الآيات','زرار «البحث» يدوّر في نص القرآن كله، والنتيجة توديك للصفحة والآية على طول.'],
+ ['صفحات أو آية بآية','من القائمة الجانبية: «تبديل العرض» بين مصحف الصفحات وعرض الآية بآية.'],
+ ['التجويد والمظهر','في شريط المصحف: «التجويد» يلوّن أحكام التجويد، وزرار المظهر يبدّل بين ورقي وغامق وفاتح.'],
+ ['قراءة بدون إنترنت','ثبّت الموقع على شاشة جهازك؛ الصفحات بتتحفظ بعد أول زيارة وتفتح بدون نت. التلاوة الصوتية تحتاج اتصال.'],
+ ['تحديث الموقع','لما ينزل إصدار جديد، زرار «تحديث» في القائمة يحدّث نسخة الموقع المحفوظة على جهازك.']
+];
+function tipsBuild(){
+  tipsCss();
+  const d=document.createElement('div');d.className='tpovl';d.id='tpovl';
+  d.innerHTML='<div class="tpd"><div class="tph"><b>نصائح</b><button type="button" id="tpx" aria-label="إغلاق">✕</button></div>'
+   +'<div class="tpb">'+TIPS.map((t,i)=>'<div class="tpi"><div class="n">'+N(i+1)+'</div><div class="tx"><b>'+t[0]+'</b><span>'+t[1]+'</span></div></div>').join('')+'</div>'
+   +'<div class="tpf"><button type="button" id="tpc">عندك اقتراح أو مشكلة؟ تواصل معنا</button></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click',e=>{if(e.target===d)d.classList.remove('on')});
+  document.getElementById('tpx').onclick=()=>d.classList.remove('on');
+  document.getElementById('tpc').onclick=()=>{d.classList.remove('on');fbOpen()};
+}
+function tipsOpen(){ if(!document.getElementById('tpovl'))tipsBuild(); document.getElementById('tpovl').classList.add('on') }
 function buildDrawer(){
   const L=$('#dwl');if(!L)return;
   const lp=last?pageOfSA(last.s,last.a)+1:1;
@@ -776,7 +804,7 @@ function buildDrawer(){
 (function(){
   const dw=$('#dw'),ov=$('#ov');
   buildDrawer();
-  const fbd=$('#fbbtn');if(fbd)fbd.onclick=()=>{close();fbOpen()};
+  const fbd=$('#fbbtn');if(fbd)fbd.onclick=()=>{close();tipsOpen()};
   const close=()=>{dw.classList.remove('open');ov.classList.remove('open')};
   function open(){
     const b=$('#dbk');
@@ -800,7 +828,7 @@ function buildDrawer(){
     checkUpdate(function(r){b.disabled=false;
       if(r==='waiting')toast('يوجد إصدار جديد — جارٍ التحديث');
       else if(r==='current')toast('أنت تستخدم أحدث إصدار');
-      else toast('تعذر التحقق من التحديثات')})};
+      else toast('تعذر التحقق من وجود تحديث')})};
   const dst=$('#dstop');
   if(dst)dst.onclick=function(){if(audio||playing){stop();toast('تم إيقاف التلاوة')}else toast('لا توجد تلاوة تعمل الآن')};
   dw.addEventListener('click',e=>{if(e.target.closest('a.mi'))close()});
