@@ -89,7 +89,7 @@ function home(){
    +'<b>'+(has?'سورة '+Q[last.s-1].n:'سورة الفاتحة')+'</b>'
    +'<div class="meta">'+(has?'الآية '+N(last.a)+' · الصفحة '+N(lp):'الصفحة ١ · ٦٠٤ صفحة')+'</div>'
    +'<a class="cta" href="#/p/'+(has?lp:1)+'">'+(has?'متابعة القراءة':'ابدأ القراءة')+ic('play')+'</a>'
-   +'<div class="hmstats"><span><b>'+N(streak())+'</b> يوم متتالي</span><span><b>'+N(days.length)+'</b> يوم قراءة</span><span><b>'+N(bms.length+pbs.length)+'</b> علامة</span></div>'
+   +'<div class="hmchips"><span class="hmchip">'+ic('beads')+N(streak())+' يوم متتالي</span>'+'<span class="hmchip">'+ic('book')+N(days.length)+' يوم قراءة</span>'+'<span class="hmchip">'+ic('star')+N(bms.length+pbs.length)+' علامة</span></div>'
    +'</div><div class="tiles">'+tiles.map(t=>'<a href="'+t[0]+'">'+ic(t[1])+t[2]+'</a>').join('')+(()=>{const k=khGet();const c=k?khCount(k):0;const sub=k?('٪'+N(Math.round(c/604*100))+' · '+N(604-c)+' صفحة فاضلة'):'حدّد وردك اليومي';return '<a class="wide" href="#/kh">'+ic('bookmark')+'الختمة<span class="sub">'+sub+'</span></a>'})()+'</div>'
    +'<div class="hmfoot">كتاب الله .. نور لحياتك</div><button class="fblink" type="button" id="fbhome">'+FB_TXT+'</button>';
   const fbh=$('#fbhome');if(fbh)fbh.onclick=fbOpen;
