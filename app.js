@@ -84,12 +84,12 @@ function home(){
   document.body.classList.add('homeview');
   const has=!!last,lp=has?pageOfSA(last.s,last.a)+1:1;
   const tiles=[['#/set','gear','الإعدادات'],['#/bm','bookmark','العلامات'],['#/adhkar','beads','الأذكار'],['#/search','search','البحث'],['#/surahs','list','الفهرس'],['#/p/'+(has?lp:1),'book','المصحف']];
-  app.innerHTML='<div class="hmhero"><div class="hmttl">'+ic('book')+'<h2>قراءة القرآن الكريم</h2></div></div>'
+  app.innerHTML='<div class="hmhero"><div class="hmttl"><div class="hmo"><i></i>'+ic('book')+'<i></i></div><h2>قراءة القرآن الكريم</h2></div></div>'
    +'<div class="lastcard"><small>'+(has?'آخر سورة تم قراءتها':'ابدأ رحلتك مع القرآن')+'</small>'
    +'<b>'+(has?'سورة '+Q[last.s-1].n:'سورة الفاتحة')+'</b>'
    +'<div class="meta">'+(has?'الآية '+N(last.a)+' · الصفحة '+N(lp):'الصفحة ١ · ٦٠٤ صفحة')+'</div>'
    +'<a class="cta" href="#/p/'+(has?lp:1)+'">'+(has?'متابعة القراءة':'ابدأ القراءة')+ic('play')+'</a>'
-   +'<div class="hmchips"><span class="hmchip">'+ic('beads')+N(streak())+' يوم متتالي</span>'+'<span class="hmchip">'+ic('book')+N(days.length)+' يوم قراءة</span>'+'<span class="hmchip">'+ic('star')+N(bms.length+pbs.length)+' علامة</span></div>'
+   +'<div class="hmchips"><span class="hmchip" title="'+N(streak())+' يوم متتالي">'+ic('star')+'</span><span class="hmchip" title="'+N(days.length)+' يوم قراءة">'+ic('bookmark')+'</span><span class="hmchip" title="'+N(bms.length+pbs.length)+' علامة">'+ic('beads')+'</span></div>'
    +'</div><div class="tiles">'+tiles.map(t=>'<a href="'+t[0]+'">'+ic(t[1])+t[2]+'</a>').join('')+(()=>{const k=khGet();const c=k?khCount(k):0;const sub=k?('٪'+N(Math.round(c/604*100))+' · '+N(604-c)+' صفحة فاضلة'):'حدّد وردك اليومي';return '<a class="wide" href="#/kh">'+ic('bookmark')+'الختمة<span class="sub">'+sub+'</span></a>'})()+'</div>'
    +'<div class="hmfoot">كتاب الله .. نور لحياتك</div><button class="fblink" type="button" id="fbhome">'+FB_TXT+'</button>';
   const fbh=$('#fbhome');if(fbh)fbh.onclick=fbOpen;
