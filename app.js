@@ -83,7 +83,7 @@ function home(){
   setNav('home');head('قراءة القرآن الكريم','');
   document.body.classList.add('homeview');
   const has=!!last,lp=has?pageOfSA(last.s,last.a)+1:1;
-  const tiles=[['#/set','gear','الإعدادات'],['#/bm','bookmark','العلامات'],['#/adhkar','beads','الأذكار'],['#/search','search','البحث'],['#/surahs','list','الفهرس'],['#/p/'+(has?lp:1),'book','المصحف']];
+  const tiles=[['#/p/'+(has?lp:1),'book','المصحف'],['#/surahs','list','الفهرس'],['#/search','search','البحث'],['#/adhkar','beads','الأذكار'],['#/bm','bookmark','العلامات'],['#/set','gear','الإعدادات']];
   app.innerHTML='<div id="hmbg"></div><div class="hmhero"><div class="hmttl"><div class="hmo"><i></i>'+ic('book')+'<i></i></div><h2>قراءة القرآن الكريم</h2></div></div>'
    +'<div class="lastcard"><small>'+(has?'آخر سورة تم قراءتها':'ابدأ رحلتك مع القرآن')+'</small>'
    +'<b>'+(has?'سورة '+Q[last.s-1].n:'سورة الفاتحة')+'</b>'
