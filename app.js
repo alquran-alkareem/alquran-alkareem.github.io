@@ -263,8 +263,7 @@ function bookView(P0,tgt,intro){
         const k=(q<extra?per+1:per);if(k>0)html=kash(html,k);
         x+=`<span class="v${isBm(s,a)?' bm':''}${sel&&sel.s===s&&sel.a===a?' sel':''}${playK&&playK.s===s&&playK.a===a?' vpl':''}" data-s="${s}" data-a="${a}">${html}${w.last?`<span class="end">${N(a)}</span>`:''}</span>`}
       const short=nat<0.62*aw;
-      const kf=short?1:Math.max(1,Math.min(1.18,aw/Math.max(1,nat)));
-      h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fs}px;padding:0 ${padM}px;justify-content:${short?'center':'flex-start'}"><div style="display:flex;gap:${gap.toFixed(2)}px;width:max-content;transform:scaleX(${kf.toFixed(4)});transform-origin:100% 50%">${x}</div></div>`}
+      h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fs}px;padding:0 ${padM}px;justify-content:${short?'center':'flex-start'}"><div style="display:flex;gap:${gap.toFixed(2)}px;width:max-content;transform-origin:100% 50%">${x}</div></div>`}
     return h};
   const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"${isPh()?' style="padding-left:8px;padding-right:8px"':''}><div class="ph"><span>${S0.n}</span><span>${jzTxt(i)}</span></div>${body}<div class="pf"><span style="display:inline-block;min-width:2.4em;padding:1px 8px;border:1px solid var(--gold);border-radius:20px;box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px var(--gold)">${N(i+1)}</span></div></div></div>`};
   const pg=i=>{if(i<0||i>=P)return `<div class="pg blank" style="width:${halfW}px;height:${pageH}px"></div>`;return shell(i,`<div class="pgbody" style="font-size:${gfs}px;line-height:1.5"><div class="wr">${inner(i)}</div></div>`)};
@@ -287,10 +286,19 @@ function bookView(P0,tgt,intro){
   const viewOf=i=>spread?i>>1:i;
   const nextS=()=>{const cs=firstS(cur());for(let s=cs+1;s<=114;s++)if(viewOf(surahStartPage(s))>v)return s;return 0};
   const cur=()=>spread?2*v:v;
+  function fitLines(){
+    for(const ln of st.querySelectorAll('.ln')){
+      const w=ln.firstElementChild;
+      if(!w||ln.classList.contains('ct')||ln.classList.contains('bn'))continue;
+      const pad=parseFloat(getComputedStyle(ln).paddingLeft)||0;
+      const avail=ln.clientWidth-2*pad,nat=w.offsetWidth;
+      if(nat>2&&avail>2){const k=Math.max(1,Math.min(1.45,avail/nat));w.style.transform='scaleX('+k.toFixed(4)+')'}
+    }
+  }
   function staticRender(focus){
     FSOV=spread?Math.min(fsOf(2*v),fsOf(2*v+1)):0;
     st.innerHTML=spread?`<div class="slot" style="left:0;width:${halfW}px">${pg(2*v+1)}</div><div class="slot" style="left:${halfW}px;width:${halfW}px">${pg(2*v)}</div><div class="spine"></div>`:`<div class="slot" style="left:0;width:${halfW}px">${pg(v)}</div>`;
-    ui();if(focus){const e=st.querySelector(focus);if(e)e.scrollIntoView({block:'center'})}
+    fitLines();ui();if(focus){const e=st.querySelector(focus);if(e)e.scrollIntoView({block:'center'})}
   }
   function ui(){
     const i=cur();$('#lb').textContent=spread?`صفحة ${N(i+1)}${i+2<=P?' – '+N(i+2):''} من ${N(P)}`:`صفحة ${N(i+1)} من ${N(P)}`;
@@ -344,6 +352,7 @@ function bookView(P0,tgt,intro){
   const zpts=new Map();let zp=null,zpan=null,ztap=0,ztx=0,zty=0,ztm=null;
   const zb=()=>({bx:zw.offsetLeft+st.offsetLeft,by:zw.offsetTop+st.offsetTop,w:st.offsetWidth,h:st.offsetHeight,cw:cl.clientWidth,ch:cl.clientHeight});
   function zapply(){
+    zw.style.transformOrigin='0 0';
     if(ZM.z<=1.001){zw.style.transform='';st.style.touchAction='';cl.style.overflow=''}
     else{zw.style.transform='translate('+ZM.tx.toFixed(2)+'px,'+ZM.ty.toFixed(2)+'px) scale('+ZM.z.toFixed(4)+')';st.style.touchAction='none';cl.style.overflow='hidden'}
   }
