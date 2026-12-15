@@ -185,66 +185,7 @@ document.addEventListener('pointerdown',e=>{stopT();if(ov)return;const v=e.targe
 document.addEventListener('pointermove',e=>{if(T&&(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8))stopT()},true);
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,stopT,true));
 
-// ---- drawer: check for updates now ----
-(function(){
-function bind(){
-  const dw=document.getElementById('dw');
-  if(!dw||document.getElementById('updchk'))return;
-  const b=document.createElement('button');
-  b.className='mi';b.id='updchk';b.innerHTML='<b>\u27F3</b>التحقق من التحديثات';
-  const set=dw.querySelector('a[href="#/set"]');
-  const cred=dw.querySelector('.cred');
-  if(set&&set.parentNode===dw){set.insertAdjacentElement('afterend',b)}
-  else if(cred){dw.insertBefore(b,cred)}else{dw.append(b)}
-  const label=b.innerHTML;
-  const norm=v=>String(v||'').replace(/^quran-/,'').replace(/^v/i,'');
-  b.onclick=async function(){
-    if(b.dataset.busy)return;
-    let guard=null;
-    const done=m=>{if(guard){clearTimeout(guard);guard=null}delete b.dataset.busy;b.innerHTML=label;if(m&&typeof toast==='function')toast(m)};
-    guard=setTimeout(()=>{if(b.dataset.busy)done('تعذر التحقق الآن، جرّب بعد لحظات')},15000);
-    b.dataset.busy='1';b.innerHTML='<b>\u27F3</b>جارٍ التحقق\u2026';
-    if(!('serviceWorker' in navigator)){done('المتصفح لا يدعم التحقق من التحديث');return}
-    let reg=null;
-    try{reg=await navigator.serviceWorker.getRegistration()}catch(e){}
-    if(!reg){location.reload();return}
-    let curV=null,netV=null;
-    try{const ks=await caches.keys();const k=ks.find(x=>/^quran-v/.test(x));curV=k?norm(k.slice(6)):null}catch(e){}
-    try{const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const\s+V\s*=\s*["']([^"']+)["']/);netV=m?norm(m[1]):null}catch(e){}
-    if(curV&&netV&&curV===netV&&!reg.waiting&&!reg.installing){done('أنت على آخر نسخة');return}
-    let err=null;
-    for(let i=0;i<4;i++){
-      try{await reg.update();err=null}catch(e){err=e}
-      if(reg.waiting||reg.installing)break;
-      await new Promise(r=>setTimeout(r,1200));
-    }
-    let w=reg.waiting||reg.installing;
-    if(!w){
-      if(curV&&netV&&curV===netV){done('أنت على آخر نسخة');return}
-      if(netV){
-        b.innerHTML='<b>\u27F3</b>جارٍ التحديث\u2026';
-        try{await reg.unregister()}catch(e){}
-        try{const ks=await caches.keys();await Promise.all(ks.filter(x=>x.indexOf('quran-')===0).map(x=>caches.delete(x)))}catch(e){}
-        setTimeout(()=>location.reload(),600);
-        return;
-      }
-      done(err?'تعذر التحقق الآن، جرّب بعد لحظات':'أنت على آخر نسخة');
-      return;
-    }
-    if(!navigator.serviceWorker.controller&&w.state!=='installed'){done('أنت على آخر نسخة');return}
-    const st=await new Promise(res=>{
-      if(w.state==='installed'||w.state==='activated'||w.state==='redundant')return res(w.state);
-      w.addEventListener('statechange',function h(){if(w.state==='installed'||w.state==='activated'||w.state==='redundant'){w.removeEventListener('statechange',h);res(w.state)}});
-    });
-    if(st!=='installed'){done('أنت على آخر نسخة');return}
-    b.innerHTML='<b>\u27F3</b>جارٍ التحديث\u2026';
-    try{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true})}catch(e){}
-    try{w.postMessage('SKIP_WAITING')}catch(e){}
-    setTimeout(()=>location.reload(),3000);
-  };
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
-})();
+
 
 // ---- mushaf: bar 2 (prev surah, search, index emblem with page label, play, next surah) ----
 (function(){
