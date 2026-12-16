@@ -501,7 +501,7 @@ function bookView(P0,tgt,intro){
   const pgTextBody=i=>{const o=pgWords(i);
     const aw=mb?mb.clientWidth:0,ah=mb?mb.clientHeight:0;if(!aw||!ah)return null;
     const PW=(typeof halfW==='number'&&halfW>0)?halfW:aw,PAD=(typeof isPh==='function'&&isPh())?16:0;
-    const AW=Math.max(80,PW-PAD-2);let fs=AW*QRATIO,lh=fs*1.62,items=pgPack(o,fs,AW);
+    const INSET=Math.round(Math.min(14,Math.max(6,PW*0.022))),AW=Math.max(80,PW-PAD-2-2*INSET);let fs=(PW-PAD-2)*QRATIO,lh=fs*1.62,items=pgPack(o,fs,AW);
     while(items.length>Math.floor(ah/lh)&&fs>7){fs-=0.25;lh=fs*1.62;items=pgPack(o,fs,AW)}
     const sp=Math.max(o.space*fs/100,fs*0.10);
     let h='<div class="pgbody qpg" data-pg="'+(i+1)+'"><div class="qpw">';
@@ -510,8 +510,8 @@ function bookView(P0,tgt,intro){
       if(it.t==='bsm'){h+='<div class="ln bn" data-ql="1" style="height:'+lh.toFixed(2)+'px;font-size:'+(fs*0.9).toFixed(2)+'px"><div class="bsm2">'+BSM+'</div></div>';continue}
       const n=it.ws.length,lastLine=(idx===items.length-1),rem=AW-it.w;
       let gsp=sp,cls=' ct';
-      if(n>1&&!lastLine&&rem>0){gsp=sp+rem/(n-1);cls=' j'}
-      h+='<div class="ln'+cls+'" data-ql="1" style="height:'+lh.toFixed(2)+'px;font-size:'+fs.toFixed(2)+'px;gap:'+gsp.toFixed(2)+'px">';
+      if(n>1&&!lastLine&&rem>0){const nd=rem/(n-1);if(nd<=sp*1.8){gsp=sp+nd;cls=' j'}}
+      h+='<div class="ln'+cls+'" data-ql="1" style="height:'+lh.toFixed(2)+'px;font-size:'+fs.toFixed(2)+'px;gap:'+gsp.toFixed(2)+'px;padding-left:'+INSET+'px;padding-right:'+INSET+'px">';
       for(const w of it.ws){
         let html=window.DT?DT(w.s,w.a,w.b0,w.e0):DM(Q[w.s-1].v[w.a-1].slice(w.b0,w.e0));
         h+='<span class="v'+(isBm(w.s,w.a)?' bm':'')+(sel&&sel.s===w.s&&sel.a===w.a?' sel':'')+(playK&&playK.s===w.s&&playK.a===w.a?' vpl':'')+'" data-s="'+w.s+'" data-a="'+w.a+'">'+html+(w.last?'<span class="end">'+N(w.a)+'</span>':'')+'</span>'}
