@@ -464,6 +464,7 @@ function bookView(P0,tgt,intro){
       h+=`<div class="ln${short?' ct':''}" style="height:${rh}px;font-size:${fs}px;padding:0 ${padM}px;justify-content:${short?'center':'flex-start'}"><div style="display:flex;gap:${gap.toFixed(2)}px;width:max-content;transform-origin:100% 50%">${x}</div></div>`}
     return h};
   const shell=(i,body)=>{const S0=Q[firstS(i)-1];return `<div class="pg ${spread?(i%2?'pL':'pr'):'one'}" style="width:${halfW}px;height:${pageH}px">${isPb(i)?'<div class="rib"></div>':''}<div class="pgfr"${isPh()?' style="padding-left:8px;padding-right:8px"':''}><div class="ph"><span>${S0.n}</span><span>${jzTxt(i)}</span></div>${body}<div class="pf"><span style="display:inline-block;min-width:2.4em;padding:1px 8px;border:1px solid var(--gold);border-radius:20px;box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px var(--gold)">${N(i+1)}</span></div></div></div>`};
+  const QRATIO=0.0587;
   const PGW=new Map(),PGM=new Map();
   const pgWords=i=>{let c=PGM.get(i);if(c)return c;
     const ws=[],starts=[];
@@ -496,11 +497,11 @@ function bookView(P0,tgt,intro){
       else if(curW+sp+ww>AW){close();cur=[w];curW=ww}
       else{cur.push(w);curW+=sp+ww}}
     close();return items};
+  window.__fit={words:i=>pgWords(i),pack:(i,f,aw)=>pgPack(pgWords(i),f,aw)};
   const pgTextBody=i=>{const o=pgWords(i);
     const aw=mb?mb.clientWidth:0,ah=mb?mb.clientHeight:0;if(!aw||!ah)return null;
-    const AW=aw-2;let fs=9,items=pgPack(o,9,AW),lh=Math.min(ah/15,ah/Math.max(1,items.length));
-    for(let f=72;f>=9;f-=0.5){const it=pgPack(o,f,AW),n=Math.max(1,it.length);
-      if(n<=15&&f<=(ah/n)/1.62){fs=f;items=it;lh=ah/n;break}}
+    const AW=aw-2;let fs=aw*QRATIO,lh=fs*1.62,items=pgPack(o,fs,AW);
+    while(items.length>Math.floor(ah/lh)&&fs>7){fs-=0.25;lh=fs*1.62;items=pgPack(o,fs,AW)}
     const sp=Math.max(o.space*fs/100,fs*0.10);
     let h='<div class="pgbody qpg" data-pg="'+(i+1)+'"><div class="qpw">';
     for(let idx=0;idx<items.length;idx++){const it=items[idx];
