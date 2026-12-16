@@ -900,9 +900,14 @@ function buildDrawer(){
   const dwx=$('#dwx');if(dwx)dwx.onclick=close;
   const upd=$('#dupd');
   if(upd)upd.onclick=function(){const b=upd;if(b.disabled)return;b.disabled=true;
+    const tn=(function(){for(const n of b.childNodes)if(n.nodeType===3&&n.nodeValue&&n.nodeValue.trim())return n;return null})();
+    const orig=tn?tn.nodeValue:'';
+    const setLbl=v=>{if(tn)tn.nodeValue=v};
+    b.classList.add('busy');setLbl(' جارٍ التحقق…');
     checkUpdate(function(r){b.disabled=false;
-      if(r==='waiting')toast('يوجد إصدار جديد — جارٍ التحديث');
-      else if(r==='current')toast('أنت تستخدم أحدث إصدار');
+      if(r==='waiting'){setLbl(' جارٍ التحديث…');toast('يوجد إصدار جديد — جارٍ التحديث');return}
+      b.classList.remove('busy');setLbl(orig);
+      if(r==='current')toast('أنت تستخدم أحدث إصدار');
       else toast('تعذر التحقق من وجود تحديث')})};
   const dst=$('#dstop');
   if(dst)dst.onclick=function(){if(audio||playing){stop();toast('تم إيقاف التلاوة')}else toast('لا توجد تلاوة تعمل الآن')};

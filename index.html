@@ -754,6 +754,9 @@ body:not(.dark) #dw .mi .ic,body:not(.dark) #dw .dwhd svg{color:#0e3a2c!importan
 #dw .mi.on{background:rgba(255,255,255,.12)!important;border:1px solid rgba(216,178,94,.6)!important;border-radius:12px!important}
 body:not(.dark) #dw .mi.on{background:rgba(14,58,44,.10)!important;border-color:rgba(176,138,62,.55)!important}
 #dw .mi.on .ic{color:#d8b25e!important}
+#dupd.busy .ic svg{animation:uispin .9s linear infinite}
+@keyframes uispin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+#dupd.busy{opacity:.92}
 /* drawer menu icons: right side, clearly visible */
 #dw a.mi,#dw button.mi{direction:rtl!important;justify-content:flex-start!important;text-align:right!important;padding:0 54px 0 14px!important}
 #dw a.mi .ic,#dw button.mi .ic{inset-inline-start:auto!important;inset-inline-end:auto!important;left:auto!important;right:15px!important;position:absolute!important;top:50%!important;transform:translateY(-50%)!important;width:23px!important;height:23px!important;display:grid!important;place-items:center!important}
