@@ -500,7 +500,8 @@ function bookView(P0,tgt,intro){
   window.__fit={words:i=>pgWords(i),pack:(i,f,aw)=>pgPack(pgWords(i),f,aw)};
   const pgTextBody=i=>{const o=pgWords(i);
     const aw=mb?mb.clientWidth:0,ah=mb?mb.clientHeight:0;if(!aw||!ah)return null;
-    const AW=aw-2;let fs=aw*QRATIO,lh=fs*1.62,items=pgPack(o,fs,AW);
+    const PW=(typeof halfW==='number'&&halfW>0)?halfW:aw,PAD=(typeof isPh==='function'&&isPh())?16:0;
+    const AW=Math.max(80,PW-PAD-2);let fs=AW*QRATIO,lh=fs*1.62,items=pgPack(o,fs,AW);
     while(items.length>Math.floor(ah/lh)&&fs>7){fs-=0.25;lh=fs*1.62;items=pgPack(o,fs,AW)}
     const sp=Math.max(o.space*fs/100,fs*0.10);
     let h='<div class="pgbody qpg" data-pg="'+(i+1)+'"><div class="qpw">';
