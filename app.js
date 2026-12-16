@@ -35,6 +35,7 @@ const isBm=(s,a)=>bms.some(b=>b.s===s&&b.a===a);
 function toggleBm(s,a){if(isBm(s,a)){bms=bms.filter(b=>!(b.s===s&&b.a===a));toast('أُزيلت العلامة')}else{bms.unshift({s,a,t:Date.now()});toast('حُفظت العلامة')}put('qbm',bms)}
 
 const IC={
+bk:'<path d="M9 6l6 6-6 6"/>',
 menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
 gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
 home:'<path d="M3.5 10.6 12 3.5l8.5 7.1"/><path d="M5.6 9.4V20h12.8V9.4"/>',
@@ -191,7 +192,7 @@ function settings(){
   const row=(icon,label,desc,ctrl)=>'<div class="srow"><div class="sl">'+ic(icon)+'<div><span>'+label+'</span>'+(desc?'<span class="sd">'+desc+'</span>':'')+'</div></div>'+ctrl+'</div>';
   const recs=[['ar.alafasy','مشاري العفاسي'],['ar.husary','محمود خليل الحصري'],['ar.mahermuaiqly','ماهر المعيقلي'],['ar.minshawi','محمد صديق المنشاوي'],['ar.hudhaify','علي الحذيفي'],['ar.shaatree','أبو بكر الشاطري']];
   const rec=(S.rec||'ar.alafasy');
-  app.innerHTML='<div class="setbar"><a class="backpill" href="#/">'+ic('home')+'العودة إلى الصفحة الرئيسية</a><div class="sett">'+ic('gear')+'<b>الإعدادات</b></div></div>'
+  app.innerHTML='<div class="setbar"><a class="backpill" href="#/" id="setback">'+ic('bk')+'رجوع</a><div class="sett">'+ic('gear')+'<b>الإعدادات</b></div></div>'
    +'<div class="setcard"><div class="bism"><i></i>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ<i></i></div>'
    +row('monitor','العرض','',seg('th',[['light','فاتح'],['dark','ليلي'],['auto','تلقائي']],th))
    +row('grid','طريقة العرض','',seg('pgm',[['one','صفحة واحدة'],['two','صفحتان']],eff))
@@ -929,7 +930,7 @@ function bkTrack(){
   else{bkH.length=bkI+1;bkH.push(h);bkI++;if(bkH.length>100){bkH.shift();bkI--}}
   bkUpd();
 }
-if(bkEl)bkEl.addEventListener('click',()=>{
+function bkGo(){
   const h=location.hash||'#/';
   if(bkHome(h))return;
   if(bkI>0){
@@ -938,7 +939,9 @@ if(bkEl)bkEl.addEventListener('click',()=>{
     return;
   }
   location.hash='#/';
-});
+}
+if(bkEl)bkEl.addEventListener('click',bkGo);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#setback');if(b){e.preventDefault();bkGo()}},true);
 bkUpd();
 // ===== fullscreen: hide the browser bar =====
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><script>(function(){
+<html lang="ar" dir="rtl"><head><script>(function(){
 var NEW="https://alquran-alkareem.pages.dev/";
 var KEYS=['qs','qlast','qbm','qkh','qadc','qdays','qpb','qwk','qw3'];
 var H=location.hostname;
@@ -11,7 +11,7 @@ if(/\.github\.io$/i.test(H)){
     document.head.appendChild(st);
     var d=document.createElement('div');d.id='mig';
     d.innerHTML='<div class="bx"><h1>الموقع اتنقل لعنوان جديد</h1><p>اضغط الزرار وهتفتح على الموقع الجديد، وبياناتك تتنقل معاك تلقائيًا.</p><button type="button" id="miggo">افتح الموقع الجديد</button></div>';
-    document.body.appendChild(d);
+    (document.body||document.documentElement).appendChild(d);
     document.getElementById('miggo').onclick=function(){
       var o={},i,v;
       for(i=0;i<KEYS.length;i++){try{v=localStorage.getItem(KEYS[i]);if(v!==null)o[KEYS[i]]=v}catch(e){}}
@@ -767,7 +767,7 @@ body.dark .res b,body.dark .res small,body.dark .lastcard b,body.dark .setcard b
 body.dark .shortcuts a{background-image:none!important;background-color:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important;color:#e8f0ea!important}
 body.dark .shortcuts small,body.dark .foot,body.dark .hint{color:#9fb3a8!important}
 body.dark .seg2>*,body.dark .seg2 button,body.dark .seg2 a{background-image:none!important;background-color:rgba(255,255,255,.08)!important;color:#dfe9e2!important;border-color:rgba(255,255,255,.14)!important}
-body.dark .seg2>.on,body.dark .seg2>.act,body.dark .seg2 button.on,body.dark .seg2 a.on{background-color:rgba(216,178,94,.24)!important;color:#f6e8c2!important;border-color:rgba(216,178,94,.5)!important}
+body.dark .seg2>.on,body.dark .seg2>.act,body.dark .seg2 button.on,body.dark .seg2 a.on{background-color:rgba(216,178,94,.24)!important;color:#f6e8c2!important;border-color:rgba(216,178,94,.5)!important}body.dark .setview .seg2>.act,body.dark .setview .seg2 button.on,body.dark .setview .seg2 a.on{color:#0a2a20!important;text-shadow:none!important}body.setview .seg2>.act,body.setview .seg2 button.on,body.setview .seg2 a.on{color:#0e3a2c!important;text-shadow:none!important}
 body.dark select,body.dark .srow select{background-color:rgba(255,255,255,.08)!important;color:#e8f0ea!important;border-color:rgba(255,255,255,.16)!important}
 body.dark .lastcard button,body.dark .setcard button,body.dark .res button,body.dark .srow button,body.dark .row button,body.dark .item button{color:#e8f0ea!important;background-color:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.20)!important;background-image:none!important}
 /* drawer contrast (dark) */
@@ -796,4 +796,4 @@ header,.ovl,.drw,.drw a.mi,.drw button.mi,.lastcard,.tiles a,.setcard,.srow,.bac
 function sync(){var d=document.getElementById('dw');var on=!!(d&&d.classList.contains('open'));
 if(on){b.classList.add('ovlock');de.classList.add('ovlock')}else{b.classList.remove('ovlock');de.classList.remove('ovlock')}}
 var d=document.getElementById('dw');
-if(d){new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['class']});sync()}})();</script></body></html>
+if(d){new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['class']});sync()}})();</script><style id="setink">body.dark.setview .srow .sl span{color:#eef4ef!important;text-shadow:none!important}body.dark.setview .srow .sl .sd{color:#bccdc3!important;text-shadow:none!important}body.dark.setview .setcard button{color:#eef4ef!important;text-shadow:none!important}body.dark.setview .backpill{color:#eef4ef!important;text-shadow:none!important}body.dark.setview .setbar .sett{color:#eef4ef!important}body.dark.setview .bism{color:#eef4ef!important}body.dark.setview .srow .sl svg{color:#e3c477!important;filter:none!important}body.dark.setview select,body.dark .srow select{color:#eef4ef!important}body.dark.setview .seg2 button.on,body.dark.setview .seg2>.act,body.dark.setview .seg2 a.on{color:#0a2a20!important}</style></body></html>
